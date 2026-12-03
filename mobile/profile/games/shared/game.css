@@ -149,6 +149,8 @@ body { overflow: hidden; }
 
 .touch-lr { grid-template-columns: 1fr 1.2fr 1fr; }
 .touch-lr .pad-action { font-size: 0.9rem; letter-spacing: 0.06em; }
+.touch-tap { grid-template-columns: 1fr; }
+.touch-tap .pad-action { min-height: 72px; font-size: 1rem; letter-spacing: 0.08em; }
 
 .touch-dpad {
   grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 56px);

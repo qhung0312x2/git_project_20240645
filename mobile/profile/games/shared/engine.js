@@ -50,9 +50,10 @@ export class GameShell {
    * @param {string} opts.help          Hướng dẫn ngắn ở màn hình Start
    * @param {HTMLElement} opts.root
    * @param {object} opts.game
-   * @param {'dpad'|'lr'} [opts.controls] Kiểu nút ảo trên mobile
+   * @param {'dpad'|'lr'|'tap'} [opts.controls] Kiểu nút ảo trên mobile
+   * @param {string} [opts.actionLabel] Chữ trên nút hành động (kiểu 'lr' / 'tap')
    */
-  constructor({ id, title, help, root, game, controls = 'dpad' }) {
+  constructor({ id, title, help, root, game, controls = 'dpad', actionLabel = 'LƯỚT' }) {
     this.id = id;
     this.title = title;
     this.help = help;
@@ -61,6 +62,7 @@ export class GameShell {
     this.width = game.width;
     this.height = game.height;
     this.controlsType = controls;
+    this.actionLabel = actionLabel;
 
     this.state = 'start';
     this.score = 0;
@@ -247,9 +249,11 @@ export class GameShell {
     this.ctx = this.canvas.getContext('2d', { alpha: false }); // alpha:false → vẽ nhanh hơn
 
     // Nút điều khiển ảo (chỉ hiện trên thiết bị cảm ứng qua CSS)
-    const buttons = this.controlsType === 'lr'
-      ? [['left', '◀'], ['action', 'LƯỚT'], ['right', '▶']]
-      : [['up', '▲'], ['left', '◀'], ['right', '▶'], ['down', '▼']];
+    const buttons = {
+      lr: [['left', '◀'], ['action', this.actionLabel], ['right', '▶']],
+      tap: [['action', this.actionLabel]],
+      dpad: [['up', '▲'], ['left', '◀'], ['right', '▶'], ['down', '▼']],
+    }[this.controlsType];
     this.ui.controls.innerHTML = buttons
       .map(([a, label]) => `<button type="button" class="pad-btn pad-${a}" data-action="${a}" tabindex="-1">${label}</button>`)
       .join('');
