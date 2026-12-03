@@ -5,6 +5,8 @@
 import { store } from '../state.js';
 import { audio, sfx } from '../../shared/audio.js';
 import { withViewTransition } from './motion.js';
+import { t, applyStatic, onLangChange } from '../core/i18n.js';
+import { prefersReducedMotion } from '../core/dom.js';
 
 function setIcon(button, name) {
   button.querySelector('use')?.setAttribute('href', `#i-${name}`);
@@ -18,7 +20,7 @@ export function initTheme() {
     document.documentElement.dataset.theme = theme;
     // Icon hiển thị chế độ SẼ chuyển sang
     setIcon(btn, theme === 'dark' ? 'sun' : 'moon');
-    btn.setAttribute('aria-label', theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối');
+    btn.setAttribute('aria-label', t(theme === 'dark' ? 'a11y.toLight' : 'a11y.toDark'));
     metaTheme?.setAttribute('content', theme === 'dark' ? '#0b0d12' : '#f6f7fb');
   };
 
@@ -44,6 +46,7 @@ export function initTheme() {
   store.subscribe((state, changed) => {
     if (changed.includes('theme')) apply(state.theme);
   });
+  onLangChange(() => apply(store.get('theme')));
 
   // Nếu người dùng CHƯA chọn tay, theo dõi theme hệ điều hành
   window.matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', (e) => {
@@ -58,7 +61,7 @@ export function initSound() {
     audio.setMuted(muted);
     setIcon(btn, muted ? 'mute' : 'sound');
     btn.setAttribute('aria-pressed', String(muted));
-    btn.setAttribute('aria-label', muted ? 'Bật âm thanh' : 'Tắt âm thanh');
+    btn.setAttribute('aria-label', t(muted ? 'a11y.soundOn' : 'a11y.soundOff'));
   };
 
   apply(store.get('muted'));
@@ -71,4 +74,61 @@ export function initSound() {
   store.subscribe((state, changed) => {
     if (changed.includes('muted')) apply(state.muted);
   });
+  onLangChange(() => apply(store.get('muted')));
+}
+
+/**
+ * Nút chuyển ngôn ngữ Việt ⇄ Hàn.
+ * Nội dung mờ đi rất nhanh rồi hiện lại (~250ms) để việc đổi chữ không bị "giật".
+ */
+export function initLanguage() {
+  const btn = document.getElementById('lang-toggle');
+  const metaDesc = document.querySelector('meta[name="description"]');
+  const ogTitle = document.querySelector('meta[property="og:title"]');
+  const ogLocale = document.querySelector('meta[property="og:locale"]');
+
+  const apply = (lang) => {
+    document.documentElement.lang = lang;
+    document.title = t('meta.title');
+    metaDesc?.setAttribute('content', t('meta.desc'));
+    ogTitle?.setAttribute('content', t('meta.title'));
+    ogLocale?.setAttribute('content', lang === 'ko' ? 'ko_KR' : 'vi_VN');
+    applyStatic();
+    btn.dataset.active = lang;
+    btn.setAttribute('aria-label', t('a11y.lang'));
+  };
+
+  apply(store.get('lang'));
+
+  const FADE_OUT = 110;
+  let pending = 0;
+  btn.addEventListener('click', () => {
+    if (pending) return; // đang đổi dở → bỏ qua click dồn
+    const next = store.get('lang') === 'vi' ? 'ko' : 'vi';
+    const targets = [document.getElementById('main'), document.getElementById('nav-menu'), document.querySelector('.site-footer')]
+      .filter(Boolean);
+    const fade = !prefersReducedMotion() && 'animate' in Element.prototype;
+
+    // Dùng setTimeout thay vì chờ animation.finished: tab chạy nền có thể không bao giờ resolve
+    const swap = () => {
+      pending = 0;
+      store.set({ lang: next });
+      sfx.click?.();
+      if (fade) {
+        targets.forEach((el) => {
+          el.getAnimations().forEach((a) => a.cancel());
+          el.animate([{ opacity: 0, filter: 'blur(4px)' }, { opacity: 1, filter: 'blur(0)' }],
+            { duration: 240, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+        });
+      }
+    };
+
+    if (!fade) return swap();
+    targets.forEach((el) =>
+      el.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(4px)' }],
+        { duration: FADE_OUT, easing: 'ease-in', fill: 'forwards' }));
+    pending = setTimeout(swap, FADE_OUT);
+  });
+
+  onLangChange(apply);
 }

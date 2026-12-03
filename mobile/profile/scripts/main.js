@@ -2,7 +2,7 @@
  * main.js — Điểm khởi động của trang profile.
  * Mỗi module khởi tạo độc lập; nếu một module lỗi, các module khác vẫn chạy.
  */
-import { initTheme, initSound } from './modules/preferences.js';
+import { initTheme, initSound, initLanguage } from './modules/preferences.js';
 import { initScrollProgress, initNav, initFooter, observeReveal } from './modules/ui.js';
 import { initAbout } from './modules/about.js';
 import { initProjects } from './modules/projects.js';
@@ -11,7 +11,7 @@ import { initContact } from './modules/contact.js';
 import { initSpotlight, initHeroSpotlight, initCounters, initNavIndicator, initToTop } from './modules/motion.js';
 
 const modules = {
-  initTheme, initSound, initScrollProgress, initNav, initFooter,
+  initLanguage, initTheme, initSound, initScrollProgress, initNav, initFooter,
   initAbout, initProjects, initArcade, initContact,
   initSpotlight, initHeroSpotlight, initCounters, initNavIndicator, initToTop,
 };

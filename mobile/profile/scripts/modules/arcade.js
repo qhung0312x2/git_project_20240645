@@ -8,6 +8,7 @@
  * - Game và host chỉ nói chuyện qua postMessage (shared/bridge.js).
  */
 import { h, icon } from '../core/dom.js';
+import { t, tr, onLangChange } from '../core/i18n.js';
 import { games } from '../data/games.js';
 import { store } from '../state.js';
 import { scoreRepo } from '../../shared/scores.js';
@@ -24,7 +25,7 @@ function renderControls(game) {
       gi > 0 ? ' / ' : null,
       group.map((key) => [h('kbd', {}, key), ' ']),
     ]),
-    ' ', game.controlsHint
+    ' ', tr(game.controlsHint)
   );
 }
 
@@ -32,14 +33,14 @@ function renderCard(game) {
   return h('article', { class: 'game-card spotlight reveal', style: { '--hue': game.hue }, 'aria-labelledby': `g-${game.id}` },
     h('span', { class: 'game-icon' }, icon(game.icon)),
     h('h3', { id: `g-${game.id}` }, game.title),
-    h('p', {}, game.description),
+    h('p', {}, tr(game.description)),
     renderControls(game),
     h('div', { class: 'game-footer' },
-      h('span', { class: 'game-best' }, 'Kỷ lục: ', h('strong', { dataset: { bestFor: game.id } }, '0')),
+      h('span', { class: 'game-best' }, t('arcade.best'), h('strong', { dataset: { bestFor: game.id } }, '0')),
       h('button', {
         class: 'btn btn-primary btn-sm', type: 'button',
         dataset: { play: game.id }, 'aria-haspopup': 'dialog',
-      }, icon('play'), 'Chơi')
+      }, icon('play'), t('arcade.play'))
     )
   );
 }
@@ -58,7 +59,7 @@ function openGame(game, trigger) {
   lastTrigger = trigger;
   document.getElementById('gm-title').textContent = game.title;
   document.getElementById('gm-newtab').href = url;
-  frame.title = `Trò chơi ${game.title}`;
+  frame.title = t('arcade.frameTitle', { title: game.title });
 
   // ?embed=1 để game biết đang chạy trong iframe (ẩn link "về trang chủ"...)
   frame.src = `${url}?embed=1`;
@@ -82,6 +83,16 @@ export function initArcade() {
   grid.replaceChildren(...games.map(renderCard));
   games.forEach((g) => refreshBest(g.id));
   observeReveal(grid);
+
+  onLangChange(() => {
+    grid.replaceChildren(...games.map((g) => {
+      const card = renderCard(g);
+      card.classList.add('is-visible'); // đã hiện rồi thì không chạy lại hiệu ứng
+      return card;
+    }));
+    games.forEach((g) => refreshBest(g.id));
+    if (activeGame) frame.title = t('arcade.frameTitle', { title: activeGame.title });
+  });
 
   grid.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-play]');

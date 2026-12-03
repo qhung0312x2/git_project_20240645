@@ -5,6 +5,7 @@
  */
 import { store } from '../state.js';
 import { applyStagger } from './motion.js';
+import { t, onLangChange } from '../core/i18n.js';
 
 /** Thanh tiến độ cuộn — gom sự kiện scroll vào 1 lần/khung hình bằng rAF */
 export function initScrollProgress() {
@@ -39,7 +40,7 @@ export function initNav() {
   const apply = (open) => {
     menu.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+    toggle.setAttribute('aria-label', t(open ? 'a11y.menuClose' : 'a11y.menuOpen'));
   };
 
   toggle.addEventListener('click', () => store.set({ navOpen: !store.get('navOpen') }));
@@ -64,6 +65,7 @@ export function initNav() {
   store.subscribe((state, changed) => {
     if (changed.includes('navOpen')) apply(state.navOpen);
   });
+  onLangChange(() => apply(store.get('navOpen')));
 
   // Highlight link theo section đang xem
   const links = [...menu.querySelectorAll('a[href^="#"]')];

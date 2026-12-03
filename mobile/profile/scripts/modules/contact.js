@@ -3,25 +3,26 @@
  * Lưu ý: validate client chỉ để UX tốt hơn; backend PHẢI validate lại.
  */
 import { CONFIG } from '../config.js';
+import { t, onLangChange } from '../core/i18n.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const RULES = {
   name: (v) => {
-    if (!v) return 'Vui lòng nhập họ tên.';
-    if (v.length < 2) return 'Họ tên cần ít nhất 2 ký tự.';
-    if (v.length > 60) return 'Họ tên tối đa 60 ký tự.';
+    if (!v) return t('contact.err.nameEmpty');
+    if (v.length < 2) return t('contact.err.nameShort');
+    if (v.length > 60) return t('contact.err.nameLong');
     return '';
   },
   email: (v) => {
-    if (!v) return 'Vui lòng nhập email.';
-    if (!EMAIL_RE.test(v)) return 'Email chưa đúng định dạng (vd: ten@gmail.com).';
+    if (!v) return t('contact.err.emailEmpty');
+    if (!EMAIL_RE.test(v)) return t('contact.err.emailBad');
     return '';
   },
   message: (v) => {
-    if (!v) return 'Vui lòng nhập nội dung.';
-    if (v.length < 10) return `Nội dung cần ít nhất 10 ký tự (còn thiếu ${10 - v.length}).`;
-    if (v.length > 1000) return 'Nội dung tối đa 1000 ký tự.';
+    if (!v) return t('contact.err.msgEmpty');
+    if (v.length < 10) return t('contact.err.msgShort', { n: 10 - v.length });
+    if (v.length > 1000) return t('contact.err.msgLong');
     return '';
   },
 };
@@ -79,6 +80,12 @@ export function initContact() {
     });
   });
 
+  // Đổi ngôn ngữ: dịch lại lỗi đang hiện và trạng thái gửi
+  onLangChange(() => {
+    fields.forEach((f) => { if (f.getAttribute('aria-invalid') === 'true') validateField(f); });
+    setStatus(status, '');
+  });
+
   message.addEventListener('input', () => {
     counter.textContent = `${message.value.length}/1000`;
   });
@@ -88,7 +95,7 @@ export function initContact() {
 
     const results = fields.map(validateField);
     if (results.includes(false)) {
-      setStatus(status, 'Vui lòng kiểm tra lại các ô được đánh dấu.', 'error');
+      setStatus(status, t('contact.checkFields'), 'error');
       fields[results.indexOf(false)].focus();
       return;
     }
@@ -96,31 +103,33 @@ export function initContact() {
     const data = Object.fromEntries(new FormData(form));
     // Bot thường điền mọi ô → nếu honeypot có giá trị thì "giả vờ" thành công
     if (data.website) {
-      setStatus(status, 'Cảm ơn bạn! Tin nhắn đã được gửi.', 'success');
+      setStatus(status, t('contact.thanks'), 'success');
       form.reset();
       return;
     }
     delete data.website;
 
     submit.disabled = true;
-    submit.textContent = 'Đang gửi…';
+    submit.textContent = t('contact.sending');
     setStatus(status, '');
 
     try {
       const { demo } = await send(data);
       setStatus(status,
-        demo ? '✓ (Demo) Tin nhắn hợp lệ! Cấu hình contactEndpoint trong scripts/config.js để gửi thật.'
-             : '✓ Cảm ơn bạn! Mình sẽ phản hồi sớm nhất có thể.',
+        demo ? t('contact.demoOk') : t('contact.sentOk'),
         'success');
       form.reset();
       counter.textContent = '0/1000';
       fields.forEach((f) => f.removeAttribute('aria-invalid'));
     } catch (err) {
       console.error('[contact]', err);
-      setStatus(status, `Gửi thất bại (${err.name === 'AbortError' ? 'quá thời gian' : 'lỗi mạng'}). Bạn có thể email trực tiếp: ${CONFIG.contactEmail}`, 'error');
+      setStatus(status, t('contact.failed', {
+        reason: t(err.name === 'AbortError' ? 'contact.timeout' : 'contact.network'),
+        email: CONFIG.contactEmail,
+      }), 'error');
     } finally {
       submit.disabled = false;
-      submit.textContent = 'Gửi tin nhắn';
+      submit.textContent = t('contact.submit');
     }
   });
 }
