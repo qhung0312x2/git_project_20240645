@@ -10,5 +10,5 @@ export const CONFIG = {
   contactEndpoint: '',
 
   /** Email dự phòng (hiện ra nếu gửi thất bại) */
-  contactEmail: 'hello@example.com',
+  contactEmail: 'qhung2525@gmail.com',
 };
