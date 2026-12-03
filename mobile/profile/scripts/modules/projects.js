@@ -132,8 +132,9 @@ function renderModalBody(project) {
         h('span', { class: 'tag' }, tr(CATEGORIES[project.category])), h('span', {}, project.year)),
       h('h2', { id: 'pm-title' }, project.title),
       h('p', {}, tr(project.summary)),
-      h('h3', {}, t('projects.problem')), h('p', {}, tr(project.problem)),
-      h('h3', {}, t('projects.solution')), h('p', {}, tr(project.solution)),
+      // Dự án nháp có thể chưa có problem/solution → bỏ hẳn mục, không để tiêu đề trống
+      project.problem && [h('h3', {}, t('projects.problem')), h('p', {}, tr(project.problem))],
+      project.solution && [h('h3', {}, t('projects.solution')), h('p', {}, tr(project.solution))],
       h('h3', {}, t('projects.stack')),
       h('ul', { class: 'tech-list' }, project.tech.map((tech) => h('li', {}, tech))),
       results?.length ? [h('h3', {}, t('projects.results')), h('ul', {}, results.map((r) => h('li', {}, r)))] : null,

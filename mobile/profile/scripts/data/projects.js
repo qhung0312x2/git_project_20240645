@@ -10,59 +10,114 @@ export const CATEGORIES = {
   web: 'Web App',
   game: { vi: 'Game', ko: '게임' },
   mobile: { vi: 'Mobile', ko: '모바일' },
+  iot: 'IoT',
   tool: { vi: 'Công cụ', ko: '도구' },
 };
 
+const GITHUB = 'https://github.com/qhung0312x2';
+
+/*
+ * TODO(nháp): các dự án dưới đây (trừ Bus app và 3 dự án cuối) mới chỉ có tóm tắt,
+ * công nghệ suy ra từ tên. Cần bổ sung: year, tech chính xác, problem/solution/results, link repo.
+ * problem/solution/results/year là tùy chọn: thiếu thì modal tự ẩn mục đó.
+ */
 export const projects = [
   {
-    id: 'bus-tracker',
-    title: 'Bus Tracker',
-    category: 'mobile',
-    year: 2025,
+    id: 'gyeonggi-bus',
+    title: 'Gyeonggi Bus Arrival',
+    category: 'web',
+    year: 2026,
     hue: 200,
-    tech: ['JavaScript', 'Open API', 'Geolocation'],
+    tech: ['JavaScript', 'Fetch API', 'AbortController', 'localStorage', 'Public Data API'],
     summary: {
-      vi: 'Ứng dụng web tra cứu giờ xe buýt theo thời gian thực từ API công cộng.',
-      ko: '공공 API로 실시간 버스 도착 정보를 조회하는 웹 앱.',
+      vi: 'Bảng thông tin xe buýt Gyeonggi-do: xem xe sắp tới ở các trạm hay dùng, dữ liệu thật từ API công cộng.',
+      ko: '경기도 버스 도착 안내판: 자주 찾는 정류장의 도착 정보를 공공데이터 API로 보여줍니다.',
     },
     problem: {
-      vi: 'Người dùng phải mở nhiều ứng dụng khác nhau để biết xe buýt khi nào tới trạm gần nhất.',
-      ko: '가장 가까운 정류장에 버스가 언제 오는지 알려면 여러 앱을 열어야 했습니다.',
+      vi: 'Muốn xem nhanh xe sắp tới ở vài trạm quen mà không phải tìm lại trạm mỗi lần; API công cộng lại có lúc lỗi hoặc trả XML thay vì JSON.',
+      ko: '자주 가는 정류장의 도착 정보를 매번 검색하지 않고 바로 보고 싶었고, 공공 API는 가끔 오류가 나거나 JSON 대신 XML을 반환했습니다.',
     },
     solution: {
-      vi: 'Gọi API mở của thành phố, kết hợp Geolocation để tìm trạm gần nhất và hiển thị thời gian chờ theo dạng danh sách gọn nhẹ, tối ưu cho điện thoại.',
-      ko: '도시 공공 API와 Geolocation을 결합해 가장 가까운 정류장을 찾고, 대기 시간을 모바일에 최적화된 간결한 목록으로 보여줍니다.',
+      vi: 'Lưu danh sách trạm yêu thích vào localStorage, gọi API Gyeonggi-do qua data.go.kr, đọc được cả JSON lẫn XML. Đổi trạm thì hủy yêu cầu cũ bằng AbortController. Khi API lỗi, có thể chuyển sang dữ liệu mẫu.',
+      ko: '즐겨찾는 정류장을 localStorage에 저장하고, data.go.kr의 경기도 API를 호출해 JSON과 XML을 모두 처리합니다. 정류장을 바꾸면 AbortController로 이전 요청을 취소하고, API 오류 시 샘플 데이터로 전환할 수 있습니다.',
     },
     results: {
-      vi: ['Tải trang < 1 giây trên 4G', 'Hoạt động tốt trên màn hình 360px', 'Tự làm mới dữ liệu mỗi 30 giây'],
-      ko: ['4G에서 1초 이내 로딩', '360px 화면에서도 잘 동작', '30초마다 자동 새로고침'],
+      vi: ['Hai chế độ: dữ liệu mẫu và thời gian thực', 'So sánh giờ xe tới với thời gian đi bộ ra trạm', 'Giao diện sáng/tối'],
+      ko: ['샘플 / 실시간 데이터 두 가지 모드', '버스 도착 시간과 정류장까지 도보 시간 비교', '라이트/다크 테마'],
     },
-    links: { demo: '#', repo: 'https://github.com/qhung0312x2' },
+    links: { repo: GITHUB },
   },
   {
-    id: 'calculator',
-    title: 'Calculator Pro',
-    category: 'tool',
-    year: 2025,
-    hue: 30,
-    tech: ['HTML', 'CSS Grid', 'JavaScript'],
+    id: 'sboot-bbs',
+    title: 'SBoot-BBS',
+    category: 'web',
+    hue: 150,
+    tech: ['Spring Boot', 'MyBatis', 'Oracle'],
     summary: {
-      vi: 'Máy tính bỏ túi hỗ trợ bàn phím, lịch sử phép tính và giao diện sáng/tối.',
-      ko: '키보드 입력, 계산 기록, 라이트/다크 모드를 지원하는 계산기.',
+      vi: 'Bảng tin (BBS) xây dựng bằng Spring Boot: đăng, xem, sửa và xóa bài viết.',
+      ko: 'Spring Boot로 만든 게시판(BBS): 글 작성, 조회, 수정, 삭제.',
     },
-    problem: {
-      vi: 'Các máy tính web phổ biến không hỗ trợ tốt thao tác bàn phím và lỗi làm tròn số thực.',
-      ko: '흔한 웹 계산기는 키보드 조작이 불편하고 실수 반올림 오류가 있었습니다.',
+    links: { repo: GITHUB },
+  },
+  {
+    id: 'techreview',
+    title: 'TechReview',
+    category: 'web',
+    hue: 20,
+    tech: ['Web'],
+    summary: {
+      vi: 'Trang web chia sẻ và đánh giá sản phẩm công nghệ.',
+      ko: 'IT 제품 리뷰를 공유하는 웹사이트.',
     },
-    solution: {
-      vi: 'Tự viết bộ phân tích biểu thức, xử lý số thực bằng làm tròn theo độ chính xác, ánh xạ đầy đủ phím tắt.',
-      ko: '수식 파서를 직접 작성하고, 정밀도 기반 반올림으로 실수를 처리하며, 단축키를 모두 지원합니다.',
+    links: { repo: GITHUB },
+  },
+  {
+    id: 'topik',
+    title: 'TOPIK Web App',
+    category: 'web',
+    hue: 320,
+    tech: ['Web'],
+    summary: {
+      vi: 'Ứng dụng web hỗ trợ ôn luyện kỳ thi năng lực tiếng Hàn TOPIK.',
+      ko: '한국어능력시험(TOPIK) 학습을 돕는 웹 앱.',
     },
-    results: {
-      vi: ['Xử lý đúng 0.1 + 0.2 = 0.3', '100% thao tác được bằng bàn phím'],
-      ko: ['0.1 + 0.2 = 0.3 정확히 계산', '100% 키보드로 조작 가능'],
+    links: { repo: GITHUB },
+  },
+  {
+    id: 'gts-sleep',
+    title: 'GTS Sleep',
+    category: 'mobile',
+    hue: 235,
+    tech: ['Android'],
+    summary: {
+      vi: 'Ứng dụng Android hỗ trợ theo dõi và cải thiện giấc ngủ.',
+      ko: '수면 관리를 돕는 Android 앱.',
     },
-    links: { demo: '#', repo: 'https://github.com/qhung0312x2' },
+    links: { repo: GITHUB },
+  },
+  {
+    id: 'tictactoe-android',
+    title: 'Tic Tac Toe',
+    category: 'mobile',
+    hue: 50,
+    tech: ['Android'],
+    summary: {
+      vi: 'Game cờ ca-rô 3×3 trên Android.',
+      ko: 'Android용 3×3 틱택토 게임.',
+    },
+    links: { repo: GITHUB },
+  },
+  {
+    id: 'smart-awning',
+    title: 'Smart Awning',
+    category: 'iot',
+    hue: 100,
+    tech: ['Arduino', 'C++'],
+    summary: {
+      vi: 'Mái che thông minh điều khiển bằng Arduino, tự đóng/mở theo cảm biến.',
+      ko: '센서에 따라 자동으로 펴지고 접히는 Arduino 스마트 차양.',
+    },
+    links: { repo: GITHUB },
   },
   {
     id: 'neon-dodge',
@@ -138,30 +193,5 @@ export const projects = [
       ko: ['Lighthouse Performance 95+', '프레임워크·빌드 과정 없음', '베트남어 – 한국어 이중 언어'],
     },
     links: { demo: '#top', repo: 'https://github.com/qhung0312x2' },
-  },
-  {
-    id: 'todo',
-    title: 'Focus Todo',
-    category: 'web',
-    year: 2024,
-    hue: 340,
-    tech: ['JavaScript', 'localStorage', 'Drag & Drop'],
-    summary: {
-      vi: 'Danh sách việc cần làm kèm hẹn giờ Pomodoro, kéo thả sắp xếp và lưu offline.',
-      ko: '뽀모도로 타이머, 드래그 정렬, 오프라인 저장을 지원하는 할 일 목록.',
-    },
-    problem: {
-      vi: 'Cần một công cụ quản lý việc thật đơn giản, không cần tài khoản.',
-      ko: '계정 없이 쓸 수 있는 아주 간단한 할 일 관리 도구가 필요했습니다.',
-    },
-    solution: {
-      vi: 'Lưu toàn bộ dữ liệu vào localStorage, hỗ trợ kéo thả bằng Pointer Events cho cả chuột và cảm ứng.',
-      ko: '모든 데이터를 localStorage에 저장하고, Pointer Events로 마우스와 터치 드래그를 모두 지원합니다.',
-    },
-    results: {
-      vi: ['Dùng offline hoàn toàn', 'Không cần đăng nhập'],
-      ko: ['완전한 오프라인 사용', '로그인 불필요'],
-    },
-    links: { demo: '#', repo: 'https://github.com/qhung0312x2' },
   },
 ];
