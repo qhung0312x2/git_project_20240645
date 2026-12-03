@@ -1,0 +1,28 @@
+/**
+ * main.js — Điểm khởi động của trang profile.
+ * Mỗi module khởi tạo độc lập; nếu một module lỗi, các module khác vẫn chạy.
+ */
+import { initTheme, initSound } from './modules/preferences.js';
+import { initScrollProgress, initNav, initFooter, observeReveal } from './modules/ui.js';
+import { initAbout } from './modules/about.js';
+import { initProjects } from './modules/projects.js';
+import { initArcade } from './modules/arcade.js';
+import { initContact } from './modules/contact.js';
+import { initSpotlight, initHeroSpotlight, initCounters, initNavIndicator, initToTop } from './modules/motion.js';
+
+const modules = {
+  initTheme, initSound, initScrollProgress, initNav, initFooter,
+  initAbout, initProjects, initArcade, initContact,
+  initSpotlight, initHeroSpotlight, initCounters, initNavIndicator, initToTop,
+};
+
+for (const [name, init] of Object.entries(modules)) {
+  try {
+    init();
+  } catch (err) {
+    console.error(`[main] ${name} lỗi:`, err);
+  }
+}
+
+// Chạy sau cùng để bắt cả các phần tử vừa được render
+observeReveal();

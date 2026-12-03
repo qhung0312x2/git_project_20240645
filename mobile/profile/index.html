@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>닝광흥 — Frontend Developer & Game Maker</title>
+  <meta name="description" content="Portfolio của 닙광흥: các dự án web, case study và khu Arcade với mini-game chơi ngay trên trình duyệt." />
+  <meta name="author" content="닝광흥" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#0b0d12" />
+  <link rel="canonical" href="https://github.com/qhung0312x2/homepage1" />
+
+  <!-- Open Graph / Twitter: ảnh chia sẻ nên là PNG/JPG 1200x630 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="닝광흥 — Frontend Developer & Game Maker" />
+  <meta property="og:description" content="Dự án, case study và mini-game chơi ngay trên web." />
+  <meta property="og:url" content="https://github.com/qhung0312x2/homepage1" />
+  <meta property="og:image" content="https://github.com/qhung0312x2/homepage1/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+
+  <!-- Áp theme TRƯỚC khi vẽ trang để tránh nháy màu (FOUC). Phải chạy đồng bộ, đặt trước CSS. -->
+  <script>
+    (function () {
+      var t = null;
+      try { t = JSON.parse(localStorage.getItem('site:theme')); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.dataset.theme = t;
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+
+  <!-- Font: Space Grotesk (tiêu đề) + Inter (nội dung) + JetBrains Mono — đều hỗ trợ tiếng Việt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="styles/main.css" />
+  <!-- type="module" tự động defer: không chặn render HTML -->
+  <script type="module" src="scripts/main.js"></script>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "닝광흥",
+      "jobTitle": "Frontend Developer",
+      "url": "https://github.com/qhung0312x2/homepage1",
+      "sameAs": ["https://github.com/qhung0312x2"]
+    }
+  </script>
+</head>
+
+<body>
+  <!-- SVG sprite: icon dùng lại bằng <use href="#i-..."> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m16 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.7-.9 1.4-1.8-.4-1.2.4-2.2 1.6-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7" r="1.3" fill="currentColor"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-gamepad" viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.6 3a2.6 2.6 0 0 1-4.5 1.2L15 15H9l-1.8 2.2a2.6 2.6 0 0 1-4.5-1.2l-.6-3A5 5 0 0 1 7 7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 10v3M6.5 11.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="10.5" r="1.1" fill="currentColor"/><circle cx="17.5" cy="12.5" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13a6 6 0 0 1-7.4 1.6l-6 6a2.1 2.1 0 0 1-3-3l6-6A6 6 0 0 1 12.2 4.2L14 5.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-comet" viewBox="0 0 24 24"><circle cx="15" cy="15" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.8 11.8 4 4M13 10 9 3M10 13 3 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-snake" viewBox="0 0 24 24"><path d="M4 18h9a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="6" r="2" fill="currentColor"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
+
+  <header class="site-header" id="site-header">
+    <nav class="nav container" aria-label="Điều hướng chính">
+      <a class="brand" href="#top" aria-label="Về đầu trang">NVA<span>.</span></a>
+
+      <ul class="nav-links" id="nav-menu">
+        <li class="nav-indicator" aria-hidden="true"></li>
+        <li><a href="#about">Giới thiệu</a></li>
+        <li><a href="#projects">Dự án</a></li>
+        <li><a href="#arcade">Arcade</a></li>
+        <li><a href="#contact">Liên hệ</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="sound-toggle" type="button" aria-pressed="false" aria-label="Tắt âm thanh">
+          <svg class="icon" aria-hidden="true"><use href="#i-sound"></use></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Chuyển sang giao diện sáng">
+          <svg class="icon" aria-hidden="true"><use href="#i-sun"></use></svg>
+        </button>
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Mở menu">
+          <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-bg" aria-hidden="true">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+        <span class="blob blob-3"></span>
+        <span class="grid-overlay"></span>
+        <span class="hero-spotlight"></span>
+      </div>
+
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Sẵn sàng nhận dự án mới</p>
+          <h1 id="hero-title">
+            Xin chào, mình là <span class="gradient-text">Nguyễn Văn A</span>
+          </h1>
+          <p class="hero-lead">
+            Frontend Developer xây dựng giao diện web <strong>nhanh, dễ dùng và có chút vui vẻ</strong> —
+            từ sản phẩm thực tế đến mini-game chạy mượt ngay trên trình duyệt.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#projects">Xem dự án</a>
+            <a class="btn btn-ghost" href="#arcade">
+              <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>
+              Chơi game ngay
+            </a>
+          </div>
+          <ul class="hero-stats" aria-label="Thống kê nhanh">
+            <li><strong data-count="3" data-suffix="+">3+</strong><span>năm học &amp; làm web</span></li>
+            <li><strong data-count="15" data-suffix="+">15+</strong><span>dự án đã làm</span></li>
+            <li><strong data-count="2">2</strong><span>mini-game chơi được</span></li>
+          </ul>
+        </div>
+
+        <div class="hero-card" aria-hidden="true">
+          <div class="code-window">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+<pre><code><span class="tk-k">const</span> dev = {
+  name: <span class="tk-s">'Nguyễn Văn A'</span>,
+  stack: [<span class="tk-s">'HTML'</span>, <span class="tk-s">'CSS'</span>, <span class="tk-s">'JS'</span>],
+  loves: <span class="tk-s">'Canvas games'</span>,
+  coffee: <span class="tk-n">Infinity</span>,
+};</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT & SKILLS ============ -->
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="kicker">01 — Giới thiệu</p>
+          <h2 id="about-title">Về mình</h2>
+        </header>
+
+        <div class="about-grid">
+          <div class="about-text reveal">
+            <p>
+              Mình là sinh viên/lập trình viên frontend, thích biến ý tưởng thành sản phẩm chạy thật.
+              Mình chú trọng <strong>hiệu năng</strong>, <strong>khả năng truy cập</strong> và
+              <strong>trải nghiệm người dùng</strong> — giao diện đẹp nhưng phải nhẹ và dễ dùng trên mọi thiết bị.
+            </p>
+            <p>
+              Ngoài giờ, mình làm mini-game bằng HTML5 Canvas để luyện tư duy về vòng lặp game,
+              vật lý đơn giản và tối ưu khung hình.
+            </p>
+          </div>
+
+          <div class="skills reveal" id="skills-list" aria-label="Kỹ năng">
+            <!-- Render từ scripts/data/profile.js -->
+          </div>
+        </div>
+
+        <h3 class="sub-title reveal">Hành trình</h3>
+        <ol class="timeline" id="timeline">
+          <!-- Render từ scripts/data/profile.js -->
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ PROJECTS ============ -->
+    <section class="section section-alt" id="projects" aria-labelledby="projects-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="kicker">02 — Dự án</p>
+          <h2 id="projects-title">Dự án &amp; Case Study</h2>
+        </header>
+
+        <div class="toolbar reveal">
+          <label class="search" for="project-search">
+            <span class="visually-hidden">Tìm dự án</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input id="project-search" type="search" placeholder="Tìm theo tên, công nghệ…" autocomplete="off" />
+          </label>
+          <div class="chips" id="project-filters" role="group" aria-label="Lọc theo danh mục"></div>
+        </div>
+
+        <p class="result-count" id="project-count" aria-live="polite"></p>
+        <div class="project-grid" id="project-grid"></div>
+        <p class="empty-state" id="project-empty" hidden>Không tìm thấy dự án phù hợp. Thử từ khóa khác nhé!</p>
+      </div>
+    </section>
+
+    <!-- ============ ARCADE ============ -->
+    <section class="section" id="arcade" aria-labelledby="arcade-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="kicker">03 — Arcade</p>
+          <h2 id="arcade-title">Mini-Game</h2>
+          <p class="section-desc">Mỗi game chạy trong một khung cô lập riêng — đóng lại là dừng hẳn, không làm nặng trang.</p>
+        </header>
+        <div class="game-grid" id="game-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section class="section section-alt" id="contact" aria-labelledby="contact-title">
+      <div class="container contact-grid">
+        <header class="section-head reveal">
+          <p class="kicker">04 — Liên hệ</p>
+          <h2 id="contact-title">Cùng làm gì đó nhé?</h2>
+          <p class="section-desc">Có dự án, cơ hội thực tập hay chỉ muốn chào hỏi? Gửi tin nhắn, mình phản hồi trong 24–48 giờ.</p>
+          <ul class="contact-links">
+            <li><a href="mailto:hello@example.com"><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg> hello@example.com</a></li>
+            <li><a href="https://github.com/username" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg> github.com/username</a></li>
+          </ul>
+        </header>
+
+        <form class="contact-form reveal" id="contact-form" novalidate>
+          <div class="field">
+            <label for="cf-name">Họ tên <span aria-hidden="true">*</span></label>
+            <input id="cf-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="60" aria-describedby="cf-name-err" />
+            <p class="field-error" id="cf-name-err"></p>
+          </div>
+          <div class="field">
+            <label for="cf-email">Email <span aria-hidden="true">*</span></label>
+            <input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="cf-email-err" />
+            <p class="field-error" id="cf-email-err"></p>
+          </div>
+          <div class="field">
+            <label for="cf-message">Tin nhắn <span aria-hidden="true">*</span></label>
+            <textarea id="cf-message" name="message" rows="5" required minlength="10" maxlength="1000" aria-describedby="cf-message-err cf-message-count"></textarea>
+            <div class="field-meta">
+              <p class="field-error" id="cf-message-err"></p>
+              <span class="char-count" id="cf-message-count">0/1000</span>
+            </div>
+          </div>
+          <!-- Honeypot chống bot: người thật không thấy ô này -->
+          <div class="hp" aria-hidden="true">
+            <label for="cf-website">Website</label>
+            <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="cf-submit">Gửi tin nhắn</button>
+          <p class="form-status" id="cf-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> Nguyễn Văn A. Làm bằng HTML, CSS &amp; JavaScript thuần.</p>
+      <a href="#top" class="back-top">Lên đầu trang ↑</a>
+    </div>
+  </footer>
+
+  <!-- Nút lên đầu trang nổi, vòng tròn thể hiện tiến độ cuộn -->
+  <a class="to-top" id="to-top" href="#top" aria-label="Lên đầu trang">
+    <svg class="to-top-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="100" /></svg>
+    <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"></use></svg>
+  </a>
+
+  <!-- ============ MODAL: chi tiết dự án ============ -->
+  <dialog class="modal" id="project-modal" aria-labelledby="pm-title">
+    <div class="modal-inner">
+      <button class="icon-btn modal-close" type="button" data-close aria-label="Đóng">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <div id="project-modal-body"></div>
+    </div>
+  </dialog>
+
+  <!-- ============ MODAL: khung chơi game (iframe cô lập) ============ -->
+  <dialog class="modal modal-game" id="game-modal" aria-labelledby="gm-title">
+    <div class="game-modal-head">
+      <h2 id="gm-title">Game</h2>
+      <div class="game-modal-actions">
+        <a class="btn btn-ghost btn-sm" id="gm-newtab" href="#" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg> Tab riêng
+        </a>
+        <button class="icon-btn" type="button" data-close aria-label="Đóng game">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+    </div>
+    <!-- allow="fullscreen" để nút Fullscreen trong game hoạt động khi nhúng -->
+    <iframe id="game-frame" title="Khung chơi game" allow="fullscreen; autoplay" src="about:blank"></iframe>
+  </dialog>
+</body>
+</html>

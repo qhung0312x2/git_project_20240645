@@ -1,0 +1,4 @@
+- Do not add a build step; the site runs by copying the folder to the host.
+- Test through a static server such as `python -m http.server 5500`, not by opening files directly.
+- Leave `contactEndpoint` empty to keep the contact form in demo mode.
+- Build DOM with the `h()` helper from `scripts/core/dom.js`, not `innerHTML`, for data.
