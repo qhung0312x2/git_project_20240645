@@ -1,0 +1,117 @@
+<!doctype html> <!-- Khai báo tài liệu HTML5 -->
+<html lang="vi"> <!-- Đặt ngôn ngữ trang là tiếng Việt -->
+<head> <!-- Bắt đầu phần cấu hình tài liệu -->
+  <meta charset="UTF-8"> <!-- Hỗ trợ hiển thị tiếng Việt -->
+  <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- Tối ưu bố cục trên màn hình nhỏ -->
+  <meta name="theme-color" content="#101a22"> <!-- Đặt màu thanh trình duyệt -->
+  <title>Gyeonggi BIT | Bảng xe buýt</title> <!-- Đặt tiêu đề tab trình duyệt -->
+  <link rel="stylesheet" href="css/bus.css"> <!-- Nạp giao diện ứng dụng -->
+  <script src="js/bus.js" defer></script> <!-- Nạp logic sau khi phân tích HTML -->
+</head> <!-- Kết thúc phần cấu hình tài liệu -->
+<body> <!-- Bắt đầu nội dung trang -->
+  <div class="app-shell"> <!-- Tạo vùng bao ứng dụng -->
+    <header class="topbar"> <!-- Tạo thanh đầu trang -->
+      <a class="brand" href="#" aria-label="Gyeonggi BIT trang chủ"> <!-- Hiển thị thương hiệu -->
+        <span class="brand-icon" aria-hidden="true">B</span> <!-- Hiển thị biểu tượng xe buýt -->
+        <span><strong>GYEONGGI</strong><small>SMART BUS TERMINAL</small></span> <!-- Hiển thị tên hệ thống -->
+      </a> <!-- Kết thúc thương hiệu -->
+      <div class="topbar-actions"> <!-- Gom các thao tác đầu trang -->
+        <span class="system-clock" id="system-clock">--:--:--</span> <!-- Hiển thị giờ hiện tại -->
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Chuyển giao diện sáng tối">◐</button> <!-- Bật giao diện sáng hoặc tối -->
+      </div> <!-- Kết thúc các thao tác đầu trang -->
+    </header> <!-- Kết thúc thanh đầu trang -->
+    <main> <!-- Bắt đầu nội dung chính -->
+      <section class="hero"> <!-- Tạo phần giới thiệu bảng xe -->
+        <div> <!-- Gom tiêu đề và mô tả -->
+          <p class="eyebrow">GYEONGGI-DO · SOUTH KOREA</p> <!-- Hiển thị khu vực cung cấp dữ liệu -->
+          <h1>Bảng xe buýt đến trạm</h1> <!-- Hiển thị tiêu đề trang -->
+          <p class="hero-copy">Cập nhật chuyến xe theo thời gian thực, ngay tại trạm bạn chọn.</p> <!-- Mô tả chức năng -->
+        </div> <!-- Kết thúc tiêu đề và mô tả -->
+        <div class="mode-switch" role="group" aria-label="Chọn nguồn dữ liệu"> <!-- Tạo bộ chọn nguồn dữ liệu -->
+          <button id="mock-mode-button" class="mode-button is-active" type="button" aria-pressed="true">Dùng dữ liệu mẫu</button> <!-- Chọn dữ liệu mẫu -->
+          <button id="live-mode-button" class="mode-button" type="button" aria-pressed="false">Dữ liệu thật</button> <!-- Chọn API trực tiếp -->
+        </div> <!-- Kết thúc bộ chọn nguồn dữ liệu -->
+      </section> <!-- Kết thúc phần giới thiệu -->
+      <section id="alert-banner" class="alert-banner" role="alert" hidden> <!-- Hiển thị lỗi API và gợi ý dự phòng -->
+        <span class="alert-icon" aria-hidden="true">!</span> <!-- Hiển thị biểu tượng cảnh báo -->
+        <p id="alert-message"></p> <!-- Hiển thị nội dung lỗi -->
+        <button id="alert-use-mock" type="button">Chuyển sang Mock Data</button> <!-- Chuyển sang dữ liệu mẫu sau lỗi -->
+        <button id="alert-dismiss" class="alert-dismiss" type="button" aria-label="Đóng thông báo">×</button> <!-- Đóng thông báo lỗi -->
+      </section> <!-- Kết thúc vùng cảnh báo -->
+      <div class="dashboard-grid"> <!-- Tạo bố cục bảng trạm và bảng xe -->
+        <aside class="sidebar"> <!-- Tạo cột quản lý trạm -->
+          <section class="panel station-panel"> <!-- Tạo bảng trạm quen thuộc -->
+            <div class="panel-heading"> <!-- Tạo tiêu đề bảng trạm -->
+              <div><p class="eyebrow">DANH SÁCH CỦA BẠN</p><h2>Trạm quen thuộc</h2></div> <!-- Hiển thị tiêu đề trạm -->
+              <span class="count-badge" id="station-count">0</span> <!-- Hiển thị số trạm đã lưu -->
+            </div> <!-- Kết thúc tiêu đề bảng trạm -->
+            <div id="quick-stations-list" class="quick-stations-list"></div> <!-- Hiển thị các trạm đã lưu -->
+            <details class="add-station"> <!-- Mở biểu mẫu thêm trạm khi cần -->
+              <summary>＋ Thêm trạm mới</summary> <!-- Mở hoặc thu gọn biểu mẫu thêm trạm -->
+              <form id="station-form" class="station-form"> <!-- Tạo biểu mẫu thêm trạm -->
+                <label for="station-name">Tên trạm</label> <!-- Gắn nhãn ô tên trạm -->
+                <input id="station-name" name="name" maxlength="60" placeholder="Ví dụ: Suwon Station" required> <!-- Nhập tên trạm -->
+                <label for="station-direction">Hướng đi</label> <!-- Gắn nhãn ô hướng đi -->
+                <input id="station-direction" name="direction" maxlength="80" placeholder="Ví dụ: Hướng về Ingye-dong" required> <!-- Nhập hướng đi -->
+                <label for="station-id">Station ID</label> <!-- Gắn nhãn mã trạm API -->
+                <input id="station-id" name="stationId" inputmode="numeric" pattern="[0-9]{4,15}" placeholder="Nhập mã trạm Gyeonggi" required> <!-- Nhập mã trạm để tra cứu -->
+                <button class="primary-button full-button" type="submit">Lưu trạm</button> <!-- Lưu trạm mới -->
+              </form> <!-- Kết thúc biểu mẫu thêm trạm -->
+            </details> <!-- Kết thúc vùng thêm trạm -->
+          </section> <!-- Kết thúc bảng trạm quen thuộc -->
+          <section class="panel walk-panel"> <!-- Tạo tiện ích canh giờ đi bộ -->
+            <div class="panel-heading compact-heading"><div><p class="eyebrow">THỜI GIAN DI CHUYỂN</p><h2>Canh giờ đi bộ</h2></div></div> <!-- Hiển thị tiêu đề tiện ích -->
+            <label for="walk-time">Nhà bạn cách trạm</label> <!-- Gắn nhãn chọn thời gian đi bộ -->
+            <div class="walk-select-wrap"> <!-- Tạo vùng chọn thời gian -->
+              <select id="walk-time" name="walkTime"> <!-- Chọn số phút đi bộ -->
+                <option value="0">0 phút</option> <!-- Chọn đi bộ 0 phút -->
+                <option value="3">3 phút</option> <!-- Chọn đi bộ 3 phút -->
+                <option value="5" selected>5 phút</option> <!-- Chọn đi bộ 5 phút mặc định -->
+                <option value="7">7 phút</option> <!-- Chọn đi bộ 7 phút -->
+                <option value="10">10 phút</option> <!-- Chọn đi bộ 10 phút -->
+              </select> <!-- Kết thúc chọn thời gian -->
+              <span aria-hidden="true">⌄</span> <!-- Hiển thị ký hiệu mở danh sách -->
+            </div> <!-- Kết thúc vùng chọn thời gian -->
+            <p class="walk-hint">So sánh thời gian đi bộ với giờ xe dự kiến đến.</p> <!-- Giải thích trạng thái canh giờ -->
+          </section> <!-- Kết thúc tiện ích canh giờ -->
+          <section class="panel api-panel"> <!-- Tạo phần cấu hình API trực tiếp -->
+            <div class="panel-heading compact-heading"><div><p class="eyebrow">KẾT NỐI DATA.GO.KR</p><h2>API Key</h2></div><span class="live-dot"></span></div> <!-- Hiển thị trạng thái cấu hình API -->
+            <label for="api-key">Service Key (chỉ lưu trong phiên này)</label> <!-- Gắn nhãn ô nhập khóa API -->
+            <input id="api-key" type="password" autocomplete="off" placeholder="Dán API key để gọi dữ liệu thật"> <!-- Nhận khóa API mà không lưu xuống ổ đĩa -->
+            <p class="api-warning">Không nhúng khóa API vào mã frontend khi triển khai hoặc công khai repository.</p> <!-- Cảnh báo không công khai khóa API -->
+          </section> <!-- Kết thúc phần cấu hình API -->
+        </aside> <!-- Kết thúc cột quản lý trạm -->
+        <section class="board-column" aria-labelledby="selected-station-name"> <!-- Tạo cột bảng xe đến -->
+          <section class="station-banner panel"> <!-- Hiển thị trạm đang được chọn -->
+            <div class="station-banner-info"> <!-- Gom thông tin trạm -->
+              <span class="station-pin" aria-hidden="true">◎</span> <!-- Hiển thị biểu tượng vị trí -->
+              <div><p class="eyebrow">TRẠM ĐANG XEM</p><h2 id="selected-station-name">Chọn một trạm</h2><p id="selected-station-direction" class="station-direction">—</p></div> <!-- Hiển thị tên trạm và hướng đi -->
+            </div> <!-- Kết thúc thông tin trạm -->
+            <div class="station-banner-actions"> <!-- Gom thao tác làm mới -->
+              <span id="last-updated" class="last-updated">Chưa cập nhật</span> <!-- Hiển thị giờ cập nhật gần nhất -->
+              <button id="refresh-button" class="refresh-button" type="button"><span aria-hidden="true">↻</span> Làm mới</button> <!-- Làm mới dữ liệu xe -->
+            </div> <!-- Kết thúc thao tác làm mới -->
+          </section> <!-- Kết thúc vùng thông tin trạm -->
+          <section class="board panel"> <!-- Tạo bảng hiển thị các chuyến xe -->
+            <div class="board-heading"> <!-- Tạo tiêu đề và điều khiển cập nhật -->
+              <div><p class="eyebrow">THÔNG TIN ĐẾN TRẠM</p><h2>Chuyến xe sắp tới</h2></div> <!-- Hiển thị tiêu đề bảng xe -->
+              <label class="auto-refresh-control"><input id="auto-refresh" type="checkbox" checked><span class="switch-track"></span><span>Tự động</span></label> <!-- Bật hoặc tắt làm mới tự động -->
+              <span id="refresh-countdown" class="countdown">20s</span> <!-- Hiển thị số giây đến lần làm mới tiếp theo -->
+            </div> <!-- Kết thúc tiêu đề bảng xe -->
+            <div class="arrival-columns" aria-hidden="true"><span>TUYẾN / LOẠI XE</span><span>XE ĐẾN TIẾP THEO</span><span>CHUYẾN KẾ TIẾP</span></div> <!-- Hiển thị nhãn các cột -->
+            <div id="arrival-list" class="arrival-list" aria-live="polite"></div> <!-- Hiển thị danh sách xe đến -->
+            <div id="empty-state" class="empty-state" hidden> <!-- Hiển thị trạng thái chưa có xe đến -->
+              <span class="empty-icon" aria-hidden="true">◷</span> <!-- Hiển thị biểu tượng đồng hồ -->
+              <h3>Chưa có xe sắp đến</h3> <!-- Thông báo không có chuyến xe -->
+              <p>Trạm này hiện chưa có dữ liệu xe đến. Hãy thử làm mới hoặc chọn trạm khác.</p> <!-- Hướng dẫn khi chưa có dữ liệu -->
+            </div> <!-- Kết thúc trạng thái trống -->
+            <div id="loading-state" class="loading-state" hidden><span class="spinner" aria-hidden="true"></span> Đang tải dữ liệu xe buýt…</div> <!-- Hiển thị trạng thái đang tải -->
+            <footer class="board-footer"><span id="board-status">Sẵn sàng</span><span>BIT · Gyeonggi-do</span></footer> <!-- Hiển thị trạng thái bảng -->
+          </section> <!-- Kết thúc bảng xe -->
+        </section> <!-- Kết thúc cột bảng xe đến -->
+      </div> <!-- Kết thúc bố cục bảng -->
+    </main> <!-- Kết thúc nội dung chính -->
+    <footer class="page-footer">Dữ liệu mẫu chỉ phục vụ trình diễn · Dữ liệu thật phụ thuộc API Gyeonggi và quyền truy cập mạng</footer> <!-- Hiển thị ghi chú cuối trang -->
+  </div> <!-- Kết thúc vùng bao ứng dụng -->
+</body> <!-- Kết thúc nội dung trang -->
+</html> <!-- Kết thúc tài liệu HTML -->
