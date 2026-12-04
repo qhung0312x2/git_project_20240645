@@ -5,6 +5,7 @@
 import { initTheme, initSound, initLanguage } from './modules/preferences.js';
 import { initScrollProgress, initNav, initFooter, observeReveal } from './modules/ui.js';
 import { initAbout } from './modules/about.js';
+import { initNow } from './modules/now.js';
 import { initProjects } from './modules/projects.js';
 import { initArcade } from './modules/arcade.js';
 import { initLeaderboard } from './modules/leaderboard.js';
@@ -13,7 +14,7 @@ import { initSpotlight, initHeroSpotlight, initCounters, initNavIndicator, initT
 
 const modules = {
   initLanguage, initTheme, initSound, initScrollProgress, initNav, initFooter,
-  initAbout, initProjects, initArcade, initLeaderboard, initContact,
+  initAbout, initNow, initProjects, initArcade, initLeaderboard, initContact,
   initSpotlight, initHeroSpotlight, initCounters, initNavIndicator, initToTop,
 };
 

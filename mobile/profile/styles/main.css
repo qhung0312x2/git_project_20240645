@@ -806,3 +806,20 @@ html { scrollbar-color: color-mix(in srgb, var(--accent) 45%, var(--border)) tra
 }
 .lb-badge.is-unlocked { border-style: solid; border-color: var(--accent); background: var(--accent-soft); color: var(--text); opacity: 1; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* About — Đang học & Mục tiêu */
+.now-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.now-card {
+  display: flex; flex-direction: column; gap: 0.35rem; padding: 1.25rem;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background-color: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: border-color 0.3s, transform 0.4s var(--ease-out);
+}
+.now-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); transform: translateY(-3px); }
+.now-icon { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 10px; background: var(--accent-soft); color: var(--accent-2); }
+.now-icon .icon { width: 1.3rem; height: 1.3rem; }
+.now-kind { margin: 0.4rem 0 0; font-family: var(--mono); font-size: 0.78rem; color: var(--accent-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.now-card h4 { margin: 0; font-size: 1.15rem; }
+.now-status { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.now-status small { color: var(--muted); font-weight: 400; font-size: 0.85rem; }
+.now-desc { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.92rem; }
