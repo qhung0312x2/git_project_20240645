@@ -3,54 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TechReview — Chia sẻ & đánh giá sản phẩm công nghệ</title>
-  <meta name="description" content="Trang web chia sẻ và đánh giá sản phẩm công nghệ. Dữ liệu lưu trong trình duyệt (localStorage).">
+  <title>TechReview — Ghi lại đánh giá đồ công nghệ</title>
+  <meta name="description" content="Trang ghi lại và so sánh đánh giá sản phẩm công nghệ: điểm số, ưu và nhược điểm. Dữ liệu lưu trong trình duyệt.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip" href="#list">Bỏ qua đến danh sách</a>
   <header class="top">
     <div class="wrap bar">
-      <a class="brand" href="./">Tech<span>Review</span></a>
-      <a class="back" href="../">← Về profile</a>
+      <a class="brand" href="./">TechReview</a>
+      <a class="back" href="../">Về profile</a>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="intro">
-      <h1>Đánh giá sản phẩm công nghệ</h1>
-      <p>Thêm sản phẩm, viết đánh giá và xem điểm trung bình. Dữ liệu chỉ lưu trong trình duyệt của bạn (localStorage), chưa có máy chủ. Các sản phẩm ban đầu là dữ liệu mẫu, chưa có đánh giá.</p>
+    <section class="hero">
+      <h1>Đồ công nghệ nào đáng tiền?</h1>
+      <p>Ghi lại cảm nhận sau khi dùng: điểm số, ưu điểm, nhược điểm và có khuyên dùng hay không. Dữ liệu lưu ngay trong trình duyệt của bạn, chưa có máy chủ. Ba sản phẩm đầu tiên chỉ là dữ liệu mẫu.</p>
+      <dl class="stats" id="stats"></dl>
     </section>
 
-    <section class="tools" aria-label="Bộ lọc">
-      <input id="q" type="search" placeholder="Tìm sản phẩm…" aria-label="Tìm sản phẩm">
+    <section class="tools" aria-label="Tìm và lọc">
+      <input id="q" type="search" placeholder="Tìm theo tên hoặc hãng" aria-label="Tìm sản phẩm">
       <select id="cat" aria-label="Danh mục"></select>
       <select id="sort" aria-label="Sắp xếp">
         <option value="rating">Điểm cao nhất</option>
         <option value="count">Nhiều đánh giá nhất</option>
+        <option value="recent">Mới đánh giá gần đây</option>
         <option value="name">Tên A–Z</option>
       </select>
+      <button id="addBtn" type="button">Thêm sản phẩm</button>
     </section>
 
-    <section id="list" class="grid" aria-live="polite"></section>
-
-    <section class="panel">
-      <h2>Thêm sản phẩm</h2>
-      <form id="productForm" class="form">
-        <label>Tên sản phẩm <input name="name" required maxlength="60"></label>
-        <label>Danh mục
-          <select name="category" id="productCat"></select>
-        </label>
-        <button type="submit">Thêm sản phẩm</button>
-      </form>
-    </section>
+    <ul id="list" class="rows" aria-live="polite"></ul>
   </main>
 
-  <dialog id="dlg">
+  <dialog id="dlg" aria-labelledby="dlgTitle">
     <div class="dlg-head">
-      <h2 id="dlgTitle"></h2>
-      <button id="dlgClose" class="ghost" aria-label="Đóng">✕</button>
+      <div>
+        <h2 id="dlgTitle"></h2>
+        <p id="dlgSub" class="meta"></p>
+      </div>
+      <button id="dlgClose" class="ghost" type="button" aria-label="Đóng">Đóng</button>
     </div>
-    <p id="dlgMeta" class="meta"></p>
+    <p id="dlgDesc" class="desc"></p>
+    <div class="summary" id="summary"></div>
+    <h3>Đánh giá</h3>
     <div id="reviews"></div>
     <h3>Viết đánh giá</h3>
     <form id="reviewForm" class="form">
@@ -65,8 +63,26 @@
         </select>
       </label>
       <label>Tiêu đề <input name="title" required maxlength="80"></label>
-      <label>Nội dung <textarea name="body" rows="4" required maxlength="600"></textarea></label>
+      <label>Cảm nhận chung <textarea name="body" rows="3" required maxlength="600"></textarea></label>
+      <label>Ưu điểm <textarea name="pros" rows="2" maxlength="300" placeholder="Mỗi ý một dòng"></textarea></label>
+      <label>Nhược điểm <textarea name="cons" rows="2" maxlength="300" placeholder="Mỗi ý một dòng"></textarea></label>
+      <label class="check"><input type="checkbox" name="recommend" checked> Tôi khuyên dùng sản phẩm này</label>
       <button type="submit">Gửi đánh giá</button>
+    </form>
+  </dialog>
+
+  <dialog id="addDlg" aria-labelledby="addTitle">
+    <div class="dlg-head">
+      <h2 id="addTitle">Thêm sản phẩm</h2>
+      <button id="addClose" class="ghost" type="button" aria-label="Đóng">Đóng</button>
+    </div>
+    <form id="productForm" class="form">
+      <label>Tên sản phẩm <input name="name" required maxlength="60"></label>
+      <label>Hãng <input name="brand" maxlength="30"></label>
+      <label>Danh mục <select name="category" id="productCat"></select></label>
+      <label>Giá tham khảo <input name="price" maxlength="30" placeholder="Ví dụ: 5.990.000 ₫"></label>
+      <label>Mô tả ngắn <textarea name="desc" rows="3" maxlength="300"></textarea></label>
+      <button type="submit">Thêm sản phẩm</button>
     </form>
   </dialog>
 
