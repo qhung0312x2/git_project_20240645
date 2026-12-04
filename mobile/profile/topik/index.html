@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOPIK Web App — Ôn từ vựng tiếng Hàn</title>
+  <meta name="description" content="Ứng dụng web ôn từ vựng tiếng Hàn cơ bản: thẻ ghi nhớ và trắc nghiệm. Tiến độ lưu trong trình duyệt.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="./">TOPIK<span> Web</span></a>
+      <a class="back" href="../">← Về profile</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <h1>Ôn từ vựng tiếng Hàn</h1>
+      <p>Bộ từ vựng cơ bản tự biên soạn để luyện nền tảng cho TOPIK I, không phải đề thi chính thức. Tiến độ lưu trong trình duyệt (localStorage).</p>
+      <p id="stats" class="meta"></p>
+    </section>
+    <div class="tabs" role="group" aria-label="Chế độ">
+      <button id="tabCards" type="button" aria-pressed="true">Thẻ ghi nhớ</button>
+      <button id="tabQuiz" type="button" aria-pressed="false">Trắc nghiệm</button>
+    </div>
+    <section id="view" aria-live="polite"></section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
