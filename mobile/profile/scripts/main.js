@@ -7,12 +7,13 @@ import { initScrollProgress, initNav, initFooter, observeReveal } from './module
 import { initAbout } from './modules/about.js';
 import { initProjects } from './modules/projects.js';
 import { initArcade } from './modules/arcade.js';
+import { initLeaderboard } from './modules/leaderboard.js';
 import { initContact } from './modules/contact.js';
 import { initSpotlight, initHeroSpotlight, initCounters, initNavIndicator, initToTop } from './modules/motion.js';
 
 const modules = {
   initLanguage, initTheme, initSound, initScrollProgress, initNav, initFooter,
-  initAbout, initProjects, initArcade, initContact,
+  initAbout, initProjects, initArcade, initLeaderboard, initContact,
   initSpotlight, initHeroSpotlight, initCounters, initNavIndicator, initToTop,
 };
 

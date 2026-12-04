@@ -15,6 +15,7 @@ import { scoreRepo } from '../../shared/scores.js';
 import { MSG, isTrustedMessage, postToFrame } from '../../shared/bridge.js';
 import { sfx } from '../../shared/audio.js';
 import { lockScroll, observeReveal } from './ui.js';
+import { renderLeaderboard } from './leaderboard.js';
 
 let activeGame = null;
 let lastTrigger = null;
@@ -109,6 +110,7 @@ export function initArcade() {
     frame.src = 'about:blank'; // ← hủy hoàn toàn game
     lockScroll(false);
     if (activeGame) refreshBest(activeGame.id);
+    renderLeaderboard();
     activeGame = null;
     lastTrigger?.focus();
   });
@@ -123,6 +125,7 @@ export function initArcade() {
       if (store.get('muted')) postToFrame(frame, MSG.SET_MUTED, { muted: true });
     } else if (type === MSG.GAME_OVER) {
       refreshBest(event.data.id);
+      renderLeaderboard();
     }
   });
 

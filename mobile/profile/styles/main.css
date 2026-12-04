@@ -776,3 +776,33 @@ html { scrollbar-color: color-mix(in srgb, var(--accent) 45%, var(--border)) tra
   .project-card, .project-card:hover { transform: none; }
   .js .skills.reveal .skill-level i.on { transform: none; }
 }
+
+/* Arcade — bảng xếp hạng tổng */
+.leaderboard {
+  margin-top: 1.5rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius);
+  background-color: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.lb-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1rem; }
+.lb-head h3 { margin: 0; font-size: 1.3rem; }
+.lb-total { margin: 0; color: var(--muted); }
+.lb-total strong { color: var(--text); font-family: var(--font-display); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.lb-list { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.lb-row {
+  display: grid; grid-template-columns: 1.75rem 2rem 1fr auto; align-items: center; gap: 0.75rem;
+  padding: 0.6rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, hsl(var(--hue) 90% 60% / 0.12), transparent 70%), var(--surface);
+}
+.lb-rank { font-family: var(--mono); color: var(--muted); }
+.lb-row:first-child .lb-rank { color: var(--accent-2); font-weight: 700; }
+.lb-icon .icon { width: 1.4rem; height: 1.4rem; }
+.lb-game { display: flex; flex-direction: column; font-weight: 600; min-width: 0; }
+.lb-game small { color: var(--muted); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-score { font-variant-numeric: tabular-nums; }
+.lb-empty { margin: 0 0 1rem; color: var(--muted); }
+.lb-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.lb-badge {
+  padding: 0.25rem 0.75rem; border: 1px dashed var(--border); border-radius: 999px;
+  font-size: 0.85rem; color: var(--muted); opacity: 0.7;
+}
+.lb-badge.is-unlocked { border-style: solid; border-color: var(--accent); background: var(--accent-soft); color: var(--text); opacity: 1; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
