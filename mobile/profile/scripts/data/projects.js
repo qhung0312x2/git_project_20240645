@@ -88,13 +88,26 @@ export const projects = [
     id: 'topik',
     title: 'TOPIK Web App',
     category: 'web',
+    year: 2026,
     hue: 320,
-    tech: ['Web'],
+    tech: ['HTML', 'CSS', 'JavaScript', 'localStorage'],
     summary: {
       vi: 'Ứng dụng web hỗ trợ ôn luyện kỳ thi năng lực tiếng Hàn TOPIK.',
       ko: '한국어능력시험(TOPIK) 학습을 돕는 웹 앱.',
     },
-    links: { repo: GITHUB },
+    problem: {
+      vi: 'Đang ôn TOPIK nên cần một công cụ nhẹ để ôn từ vựng nhanh trên điện thoại, không cần tài khoản hay mạng.',
+      ko: 'TOPIK을 준비하면서 계정이나 인터넷 없이 휴대폰으로 빠르게 어휘를 복습할 가벼운 도구가 필요했습니다.',
+    },
+    solution: {
+      vi: 'Site tĩnh JavaScript thuần với 2 chế độ: thẻ ghi nhớ (đánh dấu đã thuộc) và trắc nghiệm 10 câu. Bộ từ vựng cơ bản tự biên soạn, không phải đề thi chính thức. Tiến độ và điểm cao nhất lưu trong localStorage.',
+      ko: '순수 JavaScript 정적 사이트로 두 가지 모드를 제공합니다: 암기 카드(외웠음 표시)와 10문항 객관식. 기초 어휘는 직접 구성했으며 공식 기출이 아닙니다. 진도와 최고 점수는 localStorage에 저장됩니다.',
+    },
+    results: {
+      vi: ['36 từ vựng cơ bản kèm phiên âm', 'Không framework, không bước build', 'Chạy offline, dùng tốt trên điện thoại'],
+      ko: ['발음 표기가 있는 기초 어휘 36개', '프레임워크·빌드 과정 없음', '오프라인 동작, 휴대폰에서도 사용 가능'],
+    },
+    links: { demo: 'topik/', repo: `${GITHUB}/git_project_20240645/tree/main/mobile/profile/topik` },
   },
   {
     id: 'gts-sleep',
