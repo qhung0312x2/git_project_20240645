@@ -63,13 +63,26 @@ export const projects = [
     id: 'techreview',
     title: 'TechReview',
     category: 'web',
+    year: 2026,
     hue: 20,
-    tech: ['Web'],
+    tech: ['HTML', 'CSS', 'JavaScript', 'localStorage'],
     summary: {
       vi: 'Trang web chia sẻ và đánh giá sản phẩm công nghệ.',
       ko: 'IT 제품 리뷰를 공유하는 웹사이트.',
     },
-    links: { repo: GITHUB },
+    problem: {
+      vi: 'Muốn một nơi gọn để ghi lại và so sánh đánh giá sản phẩm công nghệ mà không cần máy chủ hay tài khoản.',
+      ko: '서버나 계정 없이 IT 제품 리뷰를 간단히 기록하고 비교할 수 있는 공간이 필요했습니다.',
+    },
+    solution: {
+      vi: 'Site tĩnh JavaScript thuần: thêm sản phẩm, viết đánh giá 1–5 sao, tính điểm trung bình, tìm kiếm, lọc danh mục và sắp xếp. Dữ liệu lưu trong localStorage; nội dung người dùng nhập được hiển thị bằng textContent để tránh chèn mã.',
+      ko: '순수 JavaScript 정적 사이트: 제품 추가, 1~5점 리뷰 작성, 평균 점수 계산, 검색·카테고리 필터·정렬. 데이터는 localStorage에 저장하고, 사용자 입력은 textContent로 표시해 코드 삽입을 막습니다.',
+    },
+    results: {
+      vi: ['Không framework, không bước build', 'Chạy offline, không cần máy chủ', 'Giao diện sáng/tối theo hệ thống'],
+      ko: ['프레임워크·빌드 과정 없음', '서버 없이 오프라인 동작', '시스템 설정에 따른 라이트/다크 테마'],
+    },
+    links: { demo: 'techreview/', repo: `${GITHUB}/git_project_20240645/tree/main/mobile/profile/techreview` },
   },
   {
     id: 'topik',
