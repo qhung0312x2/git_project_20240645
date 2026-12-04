@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechReview — Chia sẻ & đánh giá sản phẩm công nghệ</title>
+  <meta name="description" content="Trang web chia sẻ và đánh giá sản phẩm công nghệ. Dữ liệu lưu trong trình duyệt (localStorage).">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="./">Tech<span>Review</span></a>
+      <a class="back" href="../">← Về profile</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Đánh giá sản phẩm công nghệ</h1>
+      <p>Thêm sản phẩm, viết đánh giá và xem điểm trung bình. Dữ liệu chỉ lưu trong trình duyệt của bạn (localStorage), chưa có máy chủ. Các sản phẩm ban đầu là dữ liệu mẫu, chưa có đánh giá.</p>
+    </section>
+
+    <section class="tools" aria-label="Bộ lọc">
+      <input id="q" type="search" placeholder="Tìm sản phẩm…" aria-label="Tìm sản phẩm">
+      <select id="cat" aria-label="Danh mục"></select>
+      <select id="sort" aria-label="Sắp xếp">
+        <option value="rating">Điểm cao nhất</option>
+        <option value="count">Nhiều đánh giá nhất</option>
+        <option value="name">Tên A–Z</option>
+      </select>
+    </section>
+
+    <section id="list" class="grid" aria-live="polite"></section>
+
+    <section class="panel">
+      <h2>Thêm sản phẩm</h2>
+      <form id="productForm" class="form">
+        <label>Tên sản phẩm <input name="name" required maxlength="60"></label>
+        <label>Danh mục
+          <select name="category" id="productCat"></select>
+        </label>
+        <button type="submit">Thêm sản phẩm</button>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="dlg">
+    <div class="dlg-head">
+      <h2 id="dlgTitle"></h2>
+      <button id="dlgClose" class="ghost" aria-label="Đóng">✕</button>
+    </div>
+    <p id="dlgMeta" class="meta"></p>
+    <div id="reviews"></div>
+    <h3>Viết đánh giá</h3>
+    <form id="reviewForm" class="form">
+      <label>Tên của bạn <input name="author" required maxlength="30"></label>
+      <label>Điểm
+        <select name="rating">
+          <option value="5">5 — Rất tốt</option>
+          <option value="4">4 — Tốt</option>
+          <option value="3">3 — Tạm ổn</option>
+          <option value="2">2 — Kém</option>
+          <option value="1">1 — Rất kém</option>
+        </select>
+      </label>
+      <label>Tiêu đề <input name="title" required maxlength="80"></label>
+      <label>Nội dung <textarea name="body" rows="4" required maxlength="600"></textarea></label>
+      <button type="submit">Gửi đánh giá</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
