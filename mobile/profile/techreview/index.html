@@ -46,6 +46,8 @@
       </div>
       <button id="dlgClose" class="ghost" type="button" aria-label="Đóng">Đóng</button>
     </div>
+    <figure id="dlgImgBox" class="hero-img" hidden><img id="dlgImg" alt=""></figure>
+    <label class="filebtn">Đổi ảnh sản phẩm <input id="dlgPhoto" type="file" accept="image/*"></label>
     <p id="dlgDesc" class="desc"></p>
     <div class="summary" id="summary"></div>
     <h3>Đánh giá</h3>
@@ -66,6 +68,8 @@
       <label>Cảm nhận chung <textarea name="body" rows="3" required maxlength="600"></textarea></label>
       <label>Ưu điểm <textarea name="pros" rows="2" maxlength="300" placeholder="Mỗi ý một dòng"></textarea></label>
       <label>Nhược điểm <textarea name="cons" rows="2" maxlength="300" placeholder="Mỗi ý một dòng"></textarea></label>
+      <label>Ảnh thực tế (tối đa 3) <input name="photos" type="file" accept="image/*" multiple></label>
+      <p id="formMsg" class="meta" role="status"></p>
       <label class="check"><input type="checkbox" name="recommend" checked> Tôi khuyên dùng sản phẩm này</label>
       <button type="submit">Gửi đánh giá</button>
     </form>
@@ -82,9 +86,12 @@
       <label>Danh mục <select name="category" id="productCat"></select></label>
       <label>Giá tham khảo <input name="price" maxlength="30" placeholder="Ví dụ: 5.990.000 ₫"></label>
       <label>Mô tả ngắn <textarea name="desc" rows="3" maxlength="300"></textarea></label>
+      <label>Ảnh sản phẩm <input name="photo" type="file" accept="image/*"></label>
       <button type="submit">Thêm sản phẩm</button>
     </form>
   </dialog>
+
+  <dialog id="zoomDlg" class="zoom" aria-label="Xem ảnh"><img id="zoomImg" alt=""></dialog>
 
   <script type="module" src="app.js"></script>
 </body>

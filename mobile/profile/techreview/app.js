@@ -22,7 +22,27 @@ function load() {
   return structuredClone(SEED);
 }
 let products = load();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(products)); } catch { /* đầy/chặn */ } };
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(products)); return true; } catch { return false; }
+};
+const FULL = 'Bộ nhớ trình duyệt đã đầy nên chưa lưu được ảnh. Hãy xóa bớt ảnh cũ hoặc chọn ảnh nhỏ hơn.';
+
+// Thu nhỏ ảnh (cạnh dài tối đa 900px, JPEG 0.8) trước khi lưu để tiết kiệm localStorage.
+async function toDataUrl(file, max = 900) {
+  if (!file || !file.type.startsWith('image/')) return null;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = el('canvas', { width: Math.round(img.naturalWidth * k), height: Math.round(img.naturalHeight * k) });
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.8);
+  } catch { return null; } finally { URL.revokeObjectURL(url); }
+}
+function zoom(src) {
+  $('zoomImg').src = src;
+  $('zoomDlg').showModal();
+}
 const avg = (p) => (p.reviews.length ? p.reviews.reduce((s, r) => s + r.rating, 0) / p.reviews.length : 0);
 const lastAt = (p) => p.reviews.reduce((m, r) => Math.max(m, r.at || 0), 0);
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -71,7 +91,9 @@ function render() {
   if (!rows.length) list.append(el('li', { className: 'empty', textContent: 'Không có sản phẩm phù hợp. Thử đổi bộ lọc hoặc thêm sản phẩm mới.' }));
   for (const p of rows) {
     const a = avg(p);
-    const mono = el('span', { className: 'mono', textContent: p.name.trim().charAt(0).toUpperCase() });
+    const mono = el('span', { className: 'mono' });
+    if (p.image) mono.append(el('img', { src: p.image, alt: '', loading: 'lazy' }));
+    else mono.textContent = p.name.trim().charAt(0).toUpperCase();
     mono.style.setProperty('--h', hue(p.name));
     const score = el('span', { className: 'score' },
       el('b', { textContent: p.reviews.length ? a.toFixed(1) : '–' }), gauge(a));
@@ -95,6 +117,8 @@ function renderDialog() {
   $('dlgSub').textContent = [p.category, p.brand, p.price].filter(Boolean).join(' · ');
   $('dlgDesc').textContent = p.desc || '';
   $('dlgDesc').hidden = !p.desc;
+  $('dlgImgBox').hidden = !p.image;
+  if (p.image) { $('dlgImg').src = p.image; $('dlgImg').alt = p.name; }
 
   const sum = $('summary');
   sum.replaceChildren();
@@ -123,6 +147,15 @@ function renderDialog() {
     const node = el('article', { className: 'review' },
       el('h4', { textContent: `${r.rating}/5 · ${r.title}` }),
       el('p', { textContent: r.body }));
+    if (r.photos && r.photos.length) {
+      const t = el('div', { className: 'thumbs' });
+      for (const src of r.photos) {
+        const b = el('button', { type: 'button', 'aria-label': 'Xem ảnh lớn' }, el('img', { src, alt: `Ảnh thực tế của ${r.author}`, loading: 'lazy' }));
+        b.addEventListener('click', () => zoom(src));
+        t.append(b);
+      }
+      node.append(t);
+    }
     const pros = lines(r.pros), cons = lines(r.cons);
     if (pros.length || cons.length) {
       const col = (cls, head, items) => el('div', {}, el('strong', { className: cls, textContent: head }),
@@ -146,28 +179,48 @@ $('cat').addEventListener('change', render);
 $('sort').addEventListener('change', render);
 $('dlgClose').addEventListener('click', () => $('dlg').close());
 $('addClose').addEventListener('click', () => $('addDlg').close());
+$('dlgImg').addEventListener('click', () => zoom($('dlgImg').src));
+$('zoomDlg').addEventListener('click', () => $('zoomDlg').close());
+$('dlgPhoto').addEventListener('change', async (e) => {
+  const p = products.find((x) => x.id === currentId);
+  const data = await toDataUrl(e.target.files[0]);
+  e.target.value = '';
+  if (!p || !data) return;
+  const old = p.image;
+  p.image = data;
+  if (!save()) { p.image = old; alert(FULL); return; }
+  renderDialog(); render();
+});
 $('addBtn').addEventListener('click', () => $('addDlg').showModal());
 for (const d of [$('dlg'), $('addDlg')]) d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
 
-$('productForm').addEventListener('submit', (e) => {
+$('productForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const f = new FormData(e.target);
+  const form = e.target;
+  const f = new FormData(form);
   const name = String(f.get('name')).trim();
   if (!name) return;
-  products.push({
+  const item = {
     id: newId(), name, category: String(f.get('category')),
     brand: String(f.get('brand')).trim(), price: String(f.get('price')).trim(), desc: String(f.get('desc')).trim(),
+    image: await toDataUrl(f.get('photo')) || '',
     reviews: [],
-  });
-  save(); e.target.reset(); $('addDlg').close(); render();
+  };
+  products.push(item);
+  if (!save()) { products.pop(); alert(FULL); return; }
+  form.reset(); $('addDlg').close(); render();
 });
 
-$('reviewForm').addEventListener('submit', (e) => {
+$('reviewForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const form = e.target;
   const p = products.find((x) => x.id === currentId);
   if (!p) return;
-  const f = new FormData(e.target);
-  p.reviews.push({
+  const f = new FormData(form);
+  const files = f.getAll('photos').filter((x) => x && x.size).slice(0, 3);
+  const photos = (await Promise.all(files.map((x) => toDataUrl(x)))).filter(Boolean);
+  $('formMsg').textContent = files.length > 3 ? 'Chỉ lấy 3 ảnh đầu tiên.' : '';
+  const review = {
     id: newId(),
     author: String(f.get('author')).trim(),
     rating: Math.min(5, Math.max(1, Number(f.get('rating')) || 5)),
@@ -176,9 +229,12 @@ $('reviewForm').addEventListener('submit', (e) => {
     pros: String(f.get('pros')).trim(),
     cons: String(f.get('cons')).trim(),
     recommend: f.get('recommend') === 'on',
+    photos,
     at: Date.now(),
-  });
-  save(); e.target.reset(); renderDialog(); render();
+  };
+  p.reviews.push(review);
+  if (!save()) { p.reviews.pop(); alert(FULL); return; }
+  form.reset(); renderDialog(); render();
 });
 
 render();
