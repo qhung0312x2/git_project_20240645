@@ -1,4 +1,5 @@
 // TechReview — site tĩnh, dữ liệu lưu localStorage. DOM dựng bằng textContent (không innerHTML).
+import { UPLOAD_ENDPOINT } from './config.js';
 const KEY = 'techreview:v1';
 const CATS = ['Điện thoại', 'Laptop', 'Tai nghe', 'Đồng hồ thông minh', 'Phụ kiện', 'Khác'];
 const SEED = [
@@ -38,6 +39,21 @@ async function toDataUrl(file, max = 900) {
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     return c.toDataURL('image/jpeg', 0.8);
   } catch { return null; } finally { URL.revokeObjectURL(url); }
+}
+// Có máy chủ (UPLOAD_ENDPOINT) thì gửi ảnh lên và lưu URL; lỗi hoặc không cấu hình thì lưu ảnh trong trình duyệt.
+async function prepare(file) {
+  const data = await toDataUrl(file);
+  if (!data || !UPLOAD_ENDPOINT) return data;
+  try {
+    const blob = await (await fetch(data)).blob();
+    const r = await fetch(UPLOAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && typeof j.url === 'string' && j.url.startsWith('https://')) return j.url;
+    alert(`${j.error || 'Máy chủ từ chối ảnh.'} Ảnh sẽ được lưu tạm trong trình duyệt này.`);
+  } catch {
+    alert('Không kết nối được máy chủ ảnh. Ảnh sẽ được lưu tạm trong trình duyệt này.');
+  }
+  return data;
 }
 function zoom(src) {
   $('zoomImg').src = src;
@@ -183,7 +199,7 @@ $('dlgImg').addEventListener('click', () => zoom($('dlgImg').src));
 $('zoomDlg').addEventListener('click', () => $('zoomDlg').close());
 $('dlgPhoto').addEventListener('change', async (e) => {
   const p = products.find((x) => x.id === currentId);
-  const data = await toDataUrl(e.target.files[0]);
+  const data = await prepare(e.target.files[0]);
   e.target.value = '';
   if (!p || !data) return;
   const old = p.image;
@@ -203,7 +219,7 @@ $('productForm').addEventListener('submit', async (e) => {
   const item = {
     id: newId(), name, category: String(f.get('category')),
     brand: String(f.get('brand')).trim(), price: String(f.get('price')).trim(), desc: String(f.get('desc')).trim(),
-    image: await toDataUrl(f.get('photo')) || '',
+    image: await prepare(f.get('photo')) || '',
     reviews: [],
   };
   products.push(item);
@@ -218,7 +234,7 @@ $('reviewForm').addEventListener('submit', async (e) => {
   if (!p) return;
   const f = new FormData(form);
   const files = f.getAll('photos').filter((x) => x && x.size).slice(0, 3);
-  const photos = (await Promise.all(files.map((x) => toDataUrl(x)))).filter(Boolean);
+  const photos = (await Promise.all(files.map((x) => prepare(x)))).filter(Boolean);
   $('formMsg').textContent = files.length > 3 ? 'Chỉ lấy 3 ảnh đầu tiên.' : '';
   const review = {
     id: newId(),

@@ -1,0 +1,9 @@
+{
+  "name": "profile-image-api",
+  "private": true,
+  "type": "module",
+  "description": "Chỉ dùng cho hàm /api/upload trên Vercel. Phần giao diện vẫn là site tĩnh, không có bước build.",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}
