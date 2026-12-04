@@ -1,0 +1,266 @@
+/* Biến màu dùng chung cho toàn trang. */
+:root {
+  --color-ink: #1d2433; /* Màu chữ chính. */
+  --color-muted: #6b7280; /* Màu chữ phụ. */
+  --color-brand: #4f46e5; /* Màu chủ đạo. */
+  --color-brand-dark: #4338ca; /* Màu khi rê chuột lên nút. */
+  --color-line: #e5e7eb; /* Màu viền nhẹ. */
+  --color-danger: #dc2626; /* Màu báo lỗi. */
+  --color-success: #16a34a; /* Màu báo thành công. */
+  font-family: "Pretendard", system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; /* Phông hệ thống hỗ trợ tiếng Hàn. */
+  color: var(--color-ink);
+}
+
+/* Tính padding và viền vào kích thước phần tử. */
+* {
+  box-sizing: border-box;
+}
+
+/* Nền chuyển sắc phủ toàn màn hình. */
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #fae8ff 100%);
+}
+
+/* Căn giữa thẻ đăng nhập theo cả hai chiều. */
+.login-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+/* Thẻ trắng chứa biểu mẫu. */
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 36px 28px;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgb(79 70 229 / 15%);
+  text-align: center;
+}
+
+/* Biểu tượng tròn phía trên tiêu đề. */
+.brand {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  border-radius: 50%;
+  background: #eef2ff;
+}
+
+/* Tiêu đề chính. */
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+/* Lời chào phụ. */
+.subtitle {
+  margin: 8px 0 28px;
+  color: var(--color-muted);
+}
+
+/* Biểu mẫu căn trái. */
+.login-form {
+  text-align: left;
+}
+
+/* Mỗi trường nhập cách nhau. */
+.field {
+  margin-bottom: 14px;
+}
+
+/* Nhãn trường nhập. */
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Ô nhập văn bản. */
+.field input {
+  width: 100%;
+  padding: 13px 14px;
+  font-size: 1rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Hiệu ứng khi ô nhập được chọn. */
+.field input:focus {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgb(79 70 229 / 15%);
+}
+
+/* Ô nhập có lỗi. */
+.field input.invalid {
+  border-color: var(--color-danger);
+}
+
+/* Bọc mật khẩu để đặt nút hiện/ẩn bên trong. */
+.password-wrap {
+  position: relative;
+}
+
+/* Chừa chỗ bên phải cho nút. */
+.password-wrap input {
+  padding-right: 64px;
+}
+
+/* Nút hiện/ẩn mật khẩu. */
+.toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  color: var(--color-brand);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Dòng thông báo lỗi dưới ô nhập. */
+.error {
+  min-height: 1.1em;
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--color-danger);
+}
+
+/* Hàng tùy chọn ghi nhớ / quên mật khẩu. */
+.options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 4px 0 20px;
+  font-size: 0.875rem;
+}
+
+/* Ô ghi nhớ. */
+.remember {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* Liên kết màu thương hiệu. */
+.link {
+  color: var(--color-brand);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+/* Nút đăng nhập chính. */
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--color-brand);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.btn-primary:hover {
+  background: var(--color-brand-dark);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+/* Trạng thái đang xử lý. */
+.btn-primary:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* Thông báo kết quả. */
+.message {
+  min-height: 1.2em;
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.message.success {
+  color: var(--color-success);
+}
+
+.message.fail {
+  color: var(--color-danger);
+}
+
+/* Đường kẻ phân cách có chữ ở giữa. */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-line);
+}
+
+/* Nhóm nút mạng xã hội. */
+.social {
+  display: grid;
+  gap: 10px;
+}
+
+/* Kiểu chung của nút mạng xã hội. */
+.btn-social {
+  width: 100%;
+  padding: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* Màu Kakao. */
+.kakao {
+  color: #191919;
+  background: #fee500;
+}
+
+/* Màu Naver. */
+.naver {
+  color: #fff;
+  background: #03c75a;
+}
+
+/* Liên kết đăng ký cuối thẻ. */
+.signup {
+  margin: 24px 0 0;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}

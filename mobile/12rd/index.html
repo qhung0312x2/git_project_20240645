@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- Tài liệu HTML5 cho màn hình đăng nhập. -->
+<html lang="ko">
+<head>
+  <!-- Mã hóa UTF-8 để hiển thị tiếng Hàn chính xác. -->
+  <meta charset="utf-8">
+  <!-- Giao diện co giãn theo màn hình điện thoại. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Tên hiển thị trên tab trình duyệt. -->
+  <title>로그인</title>
+  <!-- Tệp kiểu dáng riêng. -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Tệp mã tương tác, chạy sau khi HTML tải xong. -->
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+  <!-- Khung chính căn giữa thẻ đăng nhập. -->
+  <main class="login-shell">
+    <!-- Thẻ đăng nhập. -->
+    <section class="login-card" aria-labelledby="login-title">
+      <!-- Biểu tượng thương hiệu. -->
+      <div class="brand" aria-hidden="true">🔐</div>
+      <!-- Tiêu đề chính. -->
+      <h1 id="login-title">로그인</h1>
+      <!-- Lời chào ngắn. -->
+      <p class="subtitle">다시 오신 것을 환영합니다!</p>
+
+      <!-- Biểu mẫu đăng nhập; novalidate để tự kiểm tra bằng JS. -->
+      <form id="login-form" class="login-form" novalidate>
+        <!-- Trường email. -->
+        <div class="field">
+          <label for="email">이메일</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="example@email.com" required>
+          <!-- Vùng hiển thị lỗi email. -->
+          <p class="error" id="email-error" aria-live="polite"></p>
+        </div>
+
+        <!-- Trường mật khẩu. -->
+        <div class="field">
+          <label for="password">비밀번호</label>
+          <!-- Bọc ô nhập và nút hiện/ẩn mật khẩu. -->
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="비밀번호 입력" required minlength="6">
+            <button type="button" id="toggle-password" class="toggle" aria-label="비밀번호 보기">보기</button>
+          </div>
+          <!-- Vùng hiển thị lỗi mật khẩu. -->
+          <p class="error" id="password-error" aria-live="polite"></p>
+        </div>
+
+        <!-- Hàng tùy chọn: ghi nhớ và quên mật khẩu. -->
+        <div class="options">
+          <label class="remember">
+            <input type="checkbox" id="remember"> 아이디 저장
+          </label>
+          <a href="#" class="link">비밀번호 찾기</a>
+        </div>
+
+        <!-- Nút gửi biểu mẫu. -->
+        <button type="submit" class="btn-primary" id="submit-btn">로그인</button>
+
+        <!-- Thông báo kết quả đăng nhập. -->
+        <p class="message" id="form-message" role="status" aria-live="polite"></p>
+      </form>
+
+      <!-- Đường phân cách trước các nút đăng nhập mạng xã hội. -->
+      <div class="divider"><span>또는</span></div>
+
+      <!-- Các nút đăng nhập mạng xã hội (giả lập). -->
+      <div class="social">
+        <button type="button" class="btn-social kakao">카카오로 시작하기</button>
+        <button type="button" class="btn-social naver">네이버로 시작하기</button>
+      </div>
+
+      <!-- Liên kết đăng ký. -->
+      <p class="signup">계정이 없으신가요? <a href="#" class="link">회원가입</a></p>
+    </section>
+  </main>
+</body>
+</html>
