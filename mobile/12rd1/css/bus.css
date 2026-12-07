@@ -1,0 +1,963 @@
+:root { /* Bảng màu mặc định kiểu thiết bị BIT */
+  color-scheme: dark; /* Ưu tiên chế độ tối của trình duyệt */
+  font-family: Inter, "Segoe UI", Arial, sans-serif; /* Chọn phông chữ dễ đọc */
+  --page: #101a22; /* Màu nền toàn trang */
+  --surface: #17242d; /* Màu nền các thẻ */
+  --raised: #1d2c37; /* Màu nền phần tử nổi */
+  --line: #2a3b46; /* Màu đường phân cách */
+  --text: #edf4f7; /* Màu chữ chính */
+  --muted: #91a2ad; /* Màu chữ phụ */
+  --mint: #58e0ba; /* Màu nhấn xanh */
+  --amber: #ffc96b; /* Màu cảnh báo */
+  --red: #ff8585; /* Màu lỗi */
+  color: var(--text); /* Áp dụng màu chữ chính */
+  background: var(--page); /* Áp dụng màu nền toàn trang */
+} /* Kết thúc bảng màu */
+
+* { /* Chuẩn hóa kích thước */
+  box-sizing: border-box; /* Tính padding và viền trong kích thước */
+} /* Kết thúc chuẩn hóa */
+
+body { /* Định dạng trang BIT */
+  min-width: 320px; /* Bảo đảm tương thích màn hình nhỏ */
+  min-height: 100vh; /* Chiếm ít nhất toàn chiều cao cửa sổ */
+  margin: 0; /* Xóa lề mặc định */
+  background: radial-gradient(ellipse at 70% -30%, #1a3840 0, transparent 47%), var(--page); /* Tạo nền công nghệ dịu mắt */
+  color: var(--text); /* Đặt màu chữ cho toàn trang */
+  transition: background-color 180ms ease, color 180ms ease; /* Làm mượt khi đổi sáng tối */
+} /* Kết thúc định dạng trang */
+
+button, /* Chọn các nút bấm */
+input, /* Chọn các ô nhập */
+select { /* Chọn hộp danh sách */
+  font: inherit; /* Dùng cùng phông chữ với trang */
+} /* Kết thúc quy tắc điều khiển */
+
+button { /* Định dạng thao tác có thể bấm */
+  color: inherit; /* Giữ màu chữ hiện hành */
+} /* Kết thúc định dạng nút */
+
+.app-shell { /* Tạo chiều rộng nội dung ứng dụng */
+  width: min(100% - 48px, 1440px); /* Căn lề và giới hạn chiều rộng */
+  margin: 0 auto; /* Căn ứng dụng vào giữa trang */
+} /* Kết thúc vùng bao ứng dụng */
+
+.topbar { /* Định dạng thanh đầu trang */
+  display: flex; /* Xếp thương hiệu và thao tác cùng hàng */
+  min-height: 76px; /* Đặt chiều cao tối thiểu */
+  align-items: center; /* Căn nội dung theo chiều dọc */
+  justify-content: space-between; /* Đẩy hai nhóm về hai phía */
+  border-bottom: 1px solid var(--line); /* Phân cách thanh với nội dung */
+} /* Kết thúc thanh đầu trang */
+
+.brand { /* Định dạng thương hiệu BIT */
+  display: inline-flex; /* Xếp biểu tượng và chữ cùng hàng */
+  align-items: center; /* Căn biểu tượng với chữ */
+  gap: 11px; /* Tạo khoảng cách giữa biểu tượng và chữ */
+  color: var(--text); /* Giữ màu chữ chính */
+  text-decoration: none; /* Bỏ gạch chân liên kết */
+} /* Kết thúc thương hiệu */
+
+.brand-icon { /* Định dạng biểu tượng thương hiệu */
+  display: grid; /* Dùng lưới để căn ký tự */
+  width: 38px; /* Đặt chiều rộng biểu tượng */
+  height: 38px; /* Đặt chiều cao biểu tượng */
+  place-items: center; /* Căn ký tự chính giữa */
+  border: 1px solid rgb(88 224 186 / 45%); /* Tạo viền xanh nhấn */
+  border-radius: 12px; /* Bo góc biểu tượng */
+  background: rgb(88 224 186 / 10%); /* Tạo nền xanh nhẹ */
+  color: var(--mint); /* Tô màu ký tự thương hiệu */
+  font-size: 19px; /* Đặt kích thước ký tự */
+  font-weight: 850; /* Làm đậm ký tự biểu tượng */
+} /* Kết thúc biểu tượng thương hiệu */
+
+.brand strong, /* Định dạng tên thương hiệu */
+.brand small { /* Định dạng phụ đề thương hiệu */
+  display: block; /* Xếp mỗi dòng theo chiều dọc */
+} /* Kết thúc xếp chữ thương hiệu */
+
+.brand strong { /* Định dạng tên Gyeonggi */
+  font-size: 13px; /* Đặt cỡ chữ tên */
+  letter-spacing: 1.4px; /* Tăng khoảng cách chữ */
+} /* Kết thúc tên Gyeonggi */
+
+.brand small { /* Định dạng dòng mô tả thương hiệu */
+  margin-top: 3px; /* Tách phụ đề khỏi dòng tên */
+  color: var(--muted); /* Dùng màu chữ phụ */
+  font-size: 9px; /* Đặt cỡ chữ nhỏ */
+  letter-spacing: 1.15px; /* Tăng khoảng cách ký tự */
+} /* Kết thúc phụ đề */
+
+.topbar-actions { /* Gom đồng hồ và nút giao diện */
+  display: flex; /* Xếp thao tác trên một hàng */
+  align-items: center; /* Căn thao tác theo chiều dọc */
+  gap: 18px; /* Tạo khoảng cách giữa thao tác */
+} /* Kết thúc nhóm thao tác */
+
+.system-clock { /* Định dạng đồng hồ số */
+  color: var(--mint); /* Dùng màu nhấn */
+  font-family: ui-monospace, Consolas, monospace; /* Dùng phông số đều */
+  font-size: 13px; /* Đặt cỡ chữ đồng hồ */
+  font-variant-numeric: tabular-nums; /* Cố định độ rộng chữ số */
+} /* Kết thúc đồng hồ */
+
+.icon-button { /* Định dạng nút đổi giao diện */
+  width: 36px; /* Đặt chiều rộng nút */
+  height: 36px; /* Đặt chiều cao nút */
+  border: 1px solid var(--line); /* Vẽ viền nút */
+  border-radius: 10px; /* Bo góc nút */
+  background: var(--surface); /* Đặt nền nút */
+  cursor: pointer; /* Báo có thể nhấn */
+} /* Kết thúc nút giao diện */
+
+.hero { /* Định dạng phần giới thiệu */
+  display: flex; /* Xếp mô tả và bộ chọn chế độ */
+  min-height: 188px; /* Đặt chiều cao vùng tiêu đề */
+  align-items: center; /* Căn giữa nội dung theo chiều dọc */
+  justify-content: space-between; /* Đẩy hai nhóm về hai phía */
+  gap: 24px; /* Tạo khoảng cách hai nhóm */
+  padding: 28px 0; /* Tạo khoảng cách trên dưới */
+} /* Kết thúc phần giới thiệu */
+
+.eyebrow { /* Định dạng nhãn phần nhỏ */
+  margin: 0 0 8px; /* Căn khoảng cách quanh nhãn */
+  color: var(--mint); /* Dùng màu xanh nhấn */
+  font-size: 10px; /* Đặt cỡ chữ nhãn */
+  font-weight: 800; /* Làm đậm nhãn */
+  letter-spacing: 1.3px; /* Tăng khoảng cách chữ */
+} /* Kết thúc nhãn */
+
+h1, /* Chuẩn hóa tiêu đề trang */
+h2, /* Chuẩn hóa tiêu đề khu vực */
+h3, /* Chuẩn hóa tiêu đề thông báo */
+p { /* Chuẩn hóa các đoạn văn */
+  margin-top: 0; /* Xóa lề trên mặc định */
+} /* Kết thúc chuẩn hóa lề */
+
+h1 { /* Định dạng tiêu đề chính */
+  margin-bottom: 8px; /* Tạo khoảng cách trước mô tả */
+  font-size: clamp(26px, 3.1vw, 38px); /* Co giãn cỡ chữ theo màn hình */
+  letter-spacing: -1.2px; /* Thu gọn chữ tiêu đề */
+} /* Kết thúc tiêu đề chính */
+
+.hero-copy { /* Định dạng mô tả trang */
+  margin-bottom: 0; /* Bỏ lề dưới */
+  color: var(--muted); /* Dùng màu chữ phụ */
+  font-size: 13px; /* Đặt cỡ chữ mô tả */
+} /* Kết thúc mô tả */
+
+.mode-switch { /* Định dạng nút chọn nguồn dữ liệu */
+  display: inline-flex; /* Xếp nút theo hàng */
+  padding: 4px; /* Tạo khoảng cách quanh nút */
+  border: 1px solid var(--line); /* Tạo đường viền vùng chọn */
+  border-radius: 12px; /* Bo tròn vùng chọn */
+  background: var(--surface); /* Đặt nền vùng chọn */
+} /* Kết thúc vùng chọn dữ liệu */
+
+.mode-button { /* Định dạng từng nút nguồn dữ liệu */
+  padding: 10px 14px; /* Tạo vùng bấm */
+  border: 0; /* Bỏ viền mặc định */
+  border-radius: 8px; /* Bo góc nút */
+  background: transparent; /* Để nền nút trong suốt */
+  color: var(--muted); /* Dùng màu phụ khi chưa chọn */
+  cursor: pointer; /* Báo có thể nhấn */
+  font-size: 11px; /* Đặt cỡ chữ nút */
+  font-weight: 700; /* Làm đậm nhãn nút */
+  white-space: nowrap; /* Giữ nhãn trên một dòng */
+} /* Kết thúc nút nguồn dữ liệu */
+
+.mode-button.is-active { /* Định dạng chế độ đang chọn */
+  background: var(--mint); /* Dùng nền xanh sáng */
+  color: #09241e; /* Dùng chữ tối để tăng tương phản */
+} /* Kết thúc chế độ đang chọn */
+
+.alert-banner { /* Định dạng vùng cảnh báo lỗi API */
+  display: flex; /* Xếp nội dung lỗi trên một hàng */
+  align-items: center; /* Căn nội dung theo chiều dọc */
+  gap: 12px; /* Tạo khoảng cách giữa phần tử */
+  margin-bottom: 20px; /* Tách cảnh báo khỏi bảng */
+  padding: 13px 15px; /* Tạo khoảng trống trong cảnh báo */
+  border: 1px solid rgb(255 201 107 / 35%); /* Vẽ viền vàng cảnh báo */
+  border-radius: 12px; /* Bo tròn cảnh báo */
+  background: rgb(255 201 107 / 9%); /* Tạo nền vàng nhạt */
+  color: var(--text); /* Giữ chữ dễ đọc */
+} /* Kết thúc vùng cảnh báo */
+
+.alert-banner[hidden] { /* Ẩn cảnh báo khi không có lỗi */
+  display: none; /* Ghi đè kiểu flex mặc định */
+} /* Kết thúc trạng thái ẩn cảnh báo */
+
+.alert-icon { /* Định dạng biểu tượng cảnh báo */
+  display: grid; /* Dùng lưới căn giữa */
+  width: 24px; /* Đặt chiều rộng biểu tượng */
+  height: 24px; /* Đặt chiều cao biểu tượng */
+  flex: 0 0 24px; /* Giữ kích thước không co */
+  place-items: center; /* Căn ký hiệu vào giữa */
+  border-radius: 50%; /* Tạo biểu tượng hình tròn */
+  background: var(--amber); /* Tạo nền vàng */
+  color: #251b09; /* Dùng màu tối cho ký hiệu */
+  font-weight: 900; /* Làm đậm ký hiệu */
+} /* Kết thúc biểu tượng cảnh báo */
+
+.alert-banner p { /* Định dạng nội dung cảnh báo */
+  flex: 1; /* Dùng phần không gian còn lại */
+  margin: 0; /* Bỏ lề mặc định */
+  font-size: 12px; /* Đặt cỡ chữ cảnh báo */
+  line-height: 1.5; /* Tăng độ thoáng nội dung */
+} /* Kết thúc nội dung cảnh báo */
+
+.alert-banner button { /* Định dạng nút dự phòng */
+  padding: 8px 10px; /* Tạo vùng bấm */
+  border: 1px solid rgb(255 201 107 / 45%); /* Vẽ viền nút */
+  border-radius: 8px; /* Bo góc nút */
+  background: transparent; /* Để nền trong suốt */
+  color: var(--amber); /* Nhấn mạnh thao tác dự phòng */
+  cursor: pointer; /* Báo có thể nhấn */
+  font-size: 11px; /* Đặt cỡ chữ */
+  white-space: nowrap; /* Giữ nhãn trên một dòng */
+} /* Kết thúc nút dự phòng */
+
+.alert-banner .alert-dismiss { /* Định dạng nút đóng cảnh báo */
+  padding: 3px 7px; /* Thu gọn vùng nút đóng */
+  border: 0; /* Bỏ viền */
+  font-size: 20px; /* Tăng kích thước ký hiệu đóng */
+} /* Kết thúc nút đóng */
+
+.dashboard-grid { /* Bố trí cột trạm và bảng xe */
+  display: grid; /* Bật bố cục dạng lưới */
+  grid-template-columns: minmax(270px, 0.78fr) minmax(0, 2fr); /* Cấp không gian rộng hơn cho bảng xe */
+  align-items: start; /* Căn các cột về phía trên */
+  gap: 20px; /* Tạo khoảng cách giữa cột */
+} /* Kết thúc bố cục bảng */
+
+.sidebar { /* Xếp các bảng ở cột trái */
+  display: grid; /* Xếp các thẻ theo cột */
+  gap: 16px; /* Tạo khoảng cách giữa các thẻ */
+} /* Kết thúc cột trái */
+
+.panel { /* Định dạng thẻ nội dung */
+  border: 1px solid var(--line); /* Tạo đường viền thẻ */
+  border-radius: 15px; /* Bo góc thẻ */
+  background: var(--surface); /* Đặt màu nền thẻ */
+} /* Kết thúc định dạng thẻ */
+
+.station-panel, /* Định dạng bảng trạm */
+.walk-panel, /* Định dạng tiện ích đi bộ */
+.api-panel { /* Định dạng cấu hình API */
+  padding: 19px; /* Tạo khoảng cách trong các thẻ cột trái */
+} /* Kết thúc khoảng cách thẻ */
+
+.panel-heading { /* Định dạng tiêu đề thẻ */
+  display: flex; /* Xếp tiêu đề và huy hiệu */
+  align-items: center; /* Căn giữa tiêu đề và huy hiệu */
+  justify-content: space-between; /* Đẩy huy hiệu sang phải */
+  gap: 12px; /* Tạo khoảng cách */
+  margin-bottom: 16px; /* Tách tiêu đề khỏi nội dung */
+} /* Kết thúc tiêu đề thẻ */
+
+.compact-heading { /* Thu gọn khoảng cách tiêu đề */
+  margin-bottom: 3px; /* Đặt khoảng cách ngắn hơn */
+} /* Kết thúc tiêu đề nhỏ */
+
+.panel-heading .eyebrow { /* Định dạng nhãn tiêu đề thẻ */
+  margin-bottom: 5px; /* Tạo khoảng cách nhỏ với tiêu đề */
+  font-size: 9px; /* Giảm cỡ nhãn */
+} /* Kết thúc nhãn thẻ */
+
+h2 { /* Định dạng tiêu đề khu vực */
+  margin-bottom: 0; /* Bỏ lề dưới */
+  font-size: 16px; /* Đặt cỡ chữ tiêu đề */
+  letter-spacing: -0.3px; /* Cân đối khoảng cách chữ */
+} /* Kết thúc tiêu đề khu vực */
+
+.count-badge { /* Định dạng số lượng trạm */
+  display: grid; /* Dùng lưới căn giữa số */
+  min-width: 25px; /* Đặt chiều rộng tối thiểu */
+  height: 25px; /* Đặt chiều cao huy hiệu */
+  padding: 0 6px; /* Thêm khoảng trống cho số dài */
+  place-items: center; /* Căn số vào giữa */
+  border-radius: 8px; /* Bo tròn huy hiệu */
+  background: var(--raised); /* Dùng nền nổi */
+  color: var(--mint); /* Dùng màu nhấn */
+  font-size: 11px; /* Đặt cỡ chữ số */
+  font-weight: 800; /* Làm đậm số */
+} /* Kết thúc huy hiệu số lượng */
+
+.quick-stations-list { /* Định dạng danh sách trạm */
+  display: grid; /* Xếp thẻ trạm theo cột */
+  gap: 8px; /* Tạo khoảng cách giữa trạm */
+} /* Kết thúc danh sách trạm */
+
+.quick-station { /* Định dạng một hàng trạm */
+  display: flex; /* Xếp nút chọn và nút xóa */
+  align-items: stretch; /* Kéo dài các nút cùng chiều cao */
+  gap: 5px; /* Tạo khoảng cách nút */
+} /* Kết thúc hàng trạm */
+
+.station-select { /* Định dạng nút chọn trạm */
+  display: grid; /* Xếp tên, hướng và mã theo cột */
+  flex: 1; /* Dùng phần lớn chiều rộng */
+  gap: 4px; /* Tạo khoảng cách thông tin */
+  min-width: 0; /* Cho phép chữ dài xuống dòng */
+  padding: 11px 12px; /* Tạo vùng bấm */
+  border: 1px solid transparent; /* Giữ bố cục khi chọn */
+  border-radius: 10px; /* Bo góc nút */
+  background: transparent; /* Để nền trong suốt */
+  color: var(--text); /* Dùng màu chữ chính */
+  text-align: left; /* Căn văn bản sang trái */
+  cursor: pointer; /* Báo nút có thể nhấn */
+} /* Kết thúc nút chọn trạm */
+
+.station-select:hover, /* Làm nổi trạm khi rê chuột */
+.station-select[aria-pressed="true"] { /* Làm nổi trạm đang chọn */
+  border-color: rgb(88 224 186 / 22%); /* Tạo viền xanh nhạt */
+  background: rgb(88 224 186 / 7%); /* Tạo nền xanh nhạt */
+} /* Kết thúc trạng thái nổi trạm */
+
+.station-select strong { /* Định dạng tên trạm */
+  overflow: hidden; /* Ẩn phần tên vượt chiều rộng */
+  font-size: 12px; /* Đặt cỡ tên trạm */
+  text-overflow: ellipsis; /* Thêm dấu ba chấm khi tên dài */
+  white-space: nowrap; /* Giữ tên trên một dòng */
+} /* Kết thúc tên trạm */
+
+.station-select span, /* Định dạng hướng đi */
+.station-select small { /* Định dạng mã trạm */
+  color: var(--muted); /* Dùng màu chữ phụ */
+  font-size: 10px; /* Đặt cỡ chữ phụ */
+} /* Kết thúc thông tin phụ */
+
+.delete-station { /* Định dạng nút xóa trạm */
+  width: 30px; /* Đặt chiều rộng nút */
+  flex: 0 0 30px; /* Giữ chiều rộng cố định */
+  border: 0; /* Bỏ viền */
+  border-radius: 8px; /* Bo góc */
+  background: transparent; /* Để nền trong suốt */
+  color: var(--muted); /* Dùng màu phụ */
+  cursor: pointer; /* Báo có thể nhấn */
+  font-size: 18px; /* Đặt cỡ ký hiệu */
+} /* Kết thúc nút xóa */
+
+.delete-station:hover { /* Làm rõ nút xóa khi rê chuột */
+  background: rgb(255 133 133 / 10%); /* Tạo nền đỏ nhạt */
+  color: var(--red); /* Dùng màu cảnh báo */
+} /* Kết thúc trạng thái nút xóa */
+
+.add-station { /* Tạo vùng thu gọn biểu mẫu thêm trạm */
+  margin-top: 13px; /* Tách biểu mẫu khỏi danh sách */
+  border-top: 1px solid var(--line); /* Phân cách với danh sách */
+  padding-top: 13px; /* Tạo khoảng trống phía trên */
+} /* Kết thúc vùng thêm trạm */
+
+.add-station summary { /* Định dạng nút mở biểu mẫu */
+  color: var(--mint); /* Dùng màu nhấn */
+  cursor: pointer; /* Báo có thể nhấn */
+  font-size: 11px; /* Đặt cỡ chữ */
+  font-weight: 750; /* Làm rõ thao tác */
+  list-style: none; /* Bỏ ký hiệu mặc định */
+} /* Kết thúc nút mở biểu mẫu */
+
+.add-station summary::-webkit-details-marker { /* Ẩn ký hiệu mặc định WebKit */
+  display: none; /* Bỏ ký hiệu mở thu gọn mặc định */
+} /* Kết thúc ký hiệu mặc định */
+
+.station-form, /* Định dạng biểu mẫu thêm trạm */
+.api-panel, /* Định dạng phần API */
+.walk-panel { /* Định dạng tiện ích đi bộ */
+  display: grid; /* Xếp nội dung thành cột */
+  gap: 9px; /* Tạo khoảng cách giữa các thành phần */
+} /* Kết thúc bố cục cột */
+
+.station-form { /* Định dạng biểu mẫu thêm trạm */
+  margin-top: 14px; /* Tách biểu mẫu khỏi nút mở */
+} /* Kết thúc biểu mẫu thêm trạm */
+
+.station-form label, /* Định dạng nhãn biểu mẫu */
+.api-panel label, /* Định dạng nhãn API */
+.walk-panel label { /* Định dạng nhãn đi bộ */
+  color: var(--muted); /* Dùng màu chữ phụ */
+  font-size: 10px; /* Đặt cỡ chữ nhỏ */
+  font-weight: 650; /* Làm rõ nhãn */
+} /* Kết thúc nhãn */
+
+.station-form input, /* Định dạng ô nhập trạm */
+.api-panel input, /* Định dạng ô nhập API */
+.walk-select-wrap select { /* Định dạng hộp chọn thời gian */
+  width: 100%; /* Dùng hết chiều rộng */
+  min-height: 38px; /* Tạo chiều cao thuận tiện */
+  padding: 0 10px; /* Tạo khoảng cách nội dung */
+  border: 1px solid var(--line); /* Tạo viền ô nhập */
+  border-radius: 8px; /* Bo góc ô nhập */
+  outline: none; /* Tắt viền mặc định */
+  background: var(--page); /* Đặt nền ô nhập */
+  color: var(--text); /* Đặt màu nội dung */
+  font-size: 11px; /* Đặt cỡ chữ */
+} /* Kết thúc ô nhập */
+
+.station-form input:focus, /* Định dạng ô trạm đang chọn */
+.api-panel input:focus, /* Định dạng ô API đang chọn */
+.walk-select-wrap select:focus { /* Định dạng hộp chọn đang chọn */
+  border-color: var(--mint); /* Làm nổi viền khi nhập */
+} /* Kết thúc trạng thái tiêu điểm */
+
+.primary-button { /* Định dạng nút thao tác chính */
+  min-height: 38px; /* Tạo vùng bấm */
+  border: 0; /* Bỏ viền */
+  border-radius: 8px; /* Bo góc */
+  background: var(--mint); /* Dùng màu nhấn */
+  color: #09241e; /* Dùng chữ tối tương phản */
+  cursor: pointer; /* Báo có thể nhấn */
+  font-size: 11px; /* Đặt cỡ chữ */
+  font-weight: 800; /* Làm đậm thao tác */
+} /* Kết thúc nút thao tác chính */
+
+.full-button { /* Cho nút lưu chiếm hết chiều rộng */
+  width: 100%; /* Dùng toàn bộ chiều rộng biểu mẫu */
+} /* Kết thúc nút lưu */
+
+.walk-panel .panel-heading, /* Thu gọn tiêu đề tiện ích */
+.api-panel .panel-heading { /* Thu gọn tiêu đề API */
+  margin-bottom: 2px; /* Giảm khoảng cách */
+} /* Kết thúc tiêu đề phụ */
+
+.walk-select-wrap { /* Định dạng vùng chọn phút */
+  position: relative; /* Làm mốc cho ký hiệu */
+} /* Kết thúc vùng chọn phút */
+
+.walk-select-wrap select { /* Định dạng danh sách phút */
+  appearance: none; /* Ẩn mũi tên trình duyệt mặc định */
+  padding-right: 35px; /* Chừa chỗ cho ký hiệu */
+  cursor: pointer; /* Báo có thể nhấn */
+} /* Kết thúc danh sách phút */
+
+.walk-select-wrap span { /* Định dạng ký hiệu danh sách */
+  position: absolute; /* Đặt ký hiệu phía trong hộp */
+  top: 8px; /* Căn vị trí từ phía trên */
+  right: 12px; /* Căn vị trí từ phía phải */
+  color: var(--mint); /* Dùng màu nhấn */
+  pointer-events: none; /* Cho phép nhấn xuyên qua ký hiệu */
+} /* Kết thúc ký hiệu danh sách */
+
+.walk-hint { /* Định dạng lời giải thích thời gian */
+  margin: 0; /* Bỏ lề mặc định */
+  color: var(--muted); /* Dùng màu chữ phụ */
+  font-size: 10px; /* Đặt cỡ chữ nhỏ */
+  line-height: 1.5; /* Tăng độ dễ đọc */
+} /* Kết thúc lời giải thích */
+
+.live-dot { /* Tạo chấm trạng thái API */
+  width: 8px; /* Đặt chiều rộng chấm */
+  height: 8px; /* Đặt chiều cao chấm */
+  border-radius: 50%; /* Tạo chấm tròn */
+  background: var(--mint); /* Dùng màu xanh trạng thái */
+  box-shadow: 0 0 12px rgb(88 224 186 / 50%); /* Tạo hiệu ứng phát sáng */
+} /* Kết thúc chấm trạng thái */
+
+.api-warning { /* Định dạng lưu ý bảo mật khóa */
+  margin: 0; /* Bỏ lề mặc định */
+  color: var(--amber); /* Dùng màu cảnh báo nhẹ */
+  font-size: 10px; /* Đặt cỡ chữ nhỏ */
+  line-height: 1.55; /* Tăng độ dễ đọc */
+} /* Kết thúc lưu ý API */
+
+.board-column { /* Xếp thông tin trạm và bảng xe */
+  display: grid; /* Xếp các thẻ theo cột */
+  gap: 16px; /* Tạo khoảng cách giữa thẻ */
+} /* Kết thúc cột bảng xe */
+
+.station-banner { /* Định dạng thẻ thông tin trạm */
+  display: flex; /* Xếp thông tin và nút làm mới */
+  min-height: 104px; /* Đặt chiều cao tối thiểu */
+  align-items: center; /* Căn giữa theo chiều dọc */
+  justify-content: space-between; /* Đẩy thao tác ra cạnh phải */
+  gap: 20px; /* Tạo khoảng cách nội dung */
+  padding: 18px 22px; /* Tạo khoảng cách bên trong */
+} /* Kết thúc thẻ thông tin trạm */
+
+.station-banner-info { /* Định dạng nhóm tên trạm */
+  display: flex; /* Xếp biểu tượng và chữ */
+  min-width: 0; /* Cho phép tên dài co lại */
+  align-items: center; /* Căn giữa */
+  gap: 14px; /* Tạo khoảng cách biểu tượng */
+} /* Kết thúc nhóm tên trạm */
+
+.station-pin { /* Định dạng biểu tượng trạm */
+  display: grid; /* Dùng lưới căn ký hiệu */
+  width: 42px; /* Đặt chiều rộng biểu tượng */
+  height: 42px; /* Đặt chiều cao biểu tượng */
+  flex: 0 0 42px; /* Giữ kích thước cố định */
+  place-items: center; /* Căn ký hiệu chính giữa */
+  border-radius: 13px; /* Bo góc biểu tượng */
+  background: rgb(88 224 186 / 10%); /* Tạo nền nhấn nhẹ */
+  color: var(--mint); /* Dùng màu xanh */
+  font-size: 25px; /* Đặt cỡ ký hiệu */
+} /* Kết thúc biểu tượng trạm */
+
+.station-banner .eyebrow { /* Thu gọn nhãn trạm */
+  margin-bottom: 4px; /* Giảm khoảng cách */
+  font-size: 9px; /* Đặt cỡ nhỏ */
+} /* Kết thúc nhãn trạm */
+
+.station-banner h2 { /* Định dạng tên trạm đang xem */
+  overflow: hidden; /* Ẩn chữ vượt chiều rộng */
+  text-overflow: ellipsis; /* Hiển thị dấu ba chấm */
+  white-space: nowrap; /* Giữ tên trên một dòng */
+} /* Kết thúc tên trạm */
+
+.station-direction { /* Định dạng hướng đi */
+  margin: 5px 0 0; /* Tạo khoảng cách nhỏ phía trên */
+  color: var(--muted); /* Dùng màu phụ */
+  font-size: 10px; /* Đặt cỡ chữ nhỏ */
+} /* Kết thúc hướng đi */
+
+.station-banner-actions { /* Định dạng nhóm làm mới */
+  display: flex; /* Xếp giờ và nút */
+  flex: 0 0 auto; /* Không cho co lại */
+  align-items: center; /* Căn giữa */
+  gap: 12px; /* Tạo khoảng cách */
+} /* Kết thúc nhóm làm mới */
+
+.last-updated { /* Định dạng giờ cập nhật */
+  color: var(--muted); /* Dùng màu phụ */
+  font-size: 10px; /* Đặt cỡ nhỏ */
+  white-space: nowrap; /* Giữ thời gian trên một dòng */
+} /* Kết thúc giờ cập nhật */
+
+.refresh-button { /* Định dạng nút làm mới */
+  min-height: 36px; /* Đặt chiều cao vùng bấm */
+  padding: 0 12px; /* Tạo khoảng cách ngang */
+  border: 1px solid var(--line); /* Vẽ viền */
+  border-radius: 9px; /* Bo góc */
+  background: var(--raised); /* Dùng nền nổi */
+  cursor: pointer; /* Báo có thể nhấn */
+  font-size: 11px; /* Đặt cỡ chữ */
+  font-weight: 700; /* Làm đậm nhãn */
+} /* Kết thúc nút làm mới */
+
+.refresh-button span { /* Định dạng ký hiệu làm mới */
+  margin-right: 4px; /* Tạo khoảng cách với chữ */
+  color: var(--mint); /* Dùng màu nhấn */
+  font-size: 16px; /* Tăng kích thước ký hiệu */
+} /* Kết thúc ký hiệu làm mới */
+
+.refresh-button:disabled { /* Định dạng nút trong khi tải */
+  opacity: 0.55; /* Làm nút mờ */
+  cursor: wait; /* Báo đang xử lý */
+} /* Kết thúc trạng thái đang tải */
+
+.board { /* Định dạng bảng chuyến xe */
+  overflow: hidden; /* Giữ nội dung trong khung bo góc */
+} /* Kết thúc bảng chuyến xe */
+
+.board-heading { /* Định dạng tiêu đề bảng xe */
+  display: flex; /* Xếp tiêu đề và điều khiển */
+  min-height: 86px; /* Đặt chiều cao tiêu đề */
+  align-items: center; /* Căn giữa theo chiều dọc */
+  gap: 13px; /* Tạo khoảng cách thành phần */
+  padding: 17px 21px; /* Tạo khoảng cách trong */
+} /* Kết thúc tiêu đề bảng */
+
+.board-heading > div { /* Đẩy tiêu đề về phía trái */
+  flex: 1; /* Dùng khoảng trống còn lại */
+} /* Kết thúc vùng tiêu đề */
+
+.board-heading .eyebrow { /* Định dạng nhãn bảng */
+  margin-bottom: 5px; /* Giảm khoảng cách */
+  font-size: 9px; /* Đặt cỡ nhỏ */
+} /* Kết thúc nhãn bảng */
+
+.board-heading h2 { /* Định dạng tiêu đề chuyến xe */
+  font-size: 17px; /* Tăng cỡ chữ tiêu đề */
+} /* Kết thúc tiêu đề chuyến xe */
+
+.auto-refresh-control { /* Định dạng công tắc cập nhật */
+  display: inline-flex; /* Xếp công tắc và chữ */
+  align-items: center; /* Căn nội dung theo chiều dọc */
+  gap: 7px; /* Tạo khoảng cách */
+  color: var(--muted); /* Dùng màu phụ */
+  cursor: pointer; /* Báo có thể nhấn */
+  font-size: 10px; /* Đặt cỡ chữ */
+  white-space: nowrap; /* Giữ chữ trên một dòng */
+} /* Kết thúc công tắc cập nhật */
+
+.auto-refresh-control input { /* Ẩn checkbox gốc */
+  position: absolute; /* Đưa checkbox khỏi bố cục trực quan */
+  width: 1px; /* Thu nhỏ checkbox */
+  height: 1px; /* Thu nhỏ checkbox */
+  opacity: 0; /* Làm checkbox trong suốt */
+} /* Kết thúc checkbox gốc */
+
+.switch-track { /* Định dạng rãnh công tắc */
+  position: relative; /* Làm mốc cho nút trượt */
+  width: 31px; /* Đặt chiều rộng rãnh */
+  height: 18px; /* Đặt chiều cao rãnh */
+  border-radius: 10px; /* Bo tròn rãnh */
+  background: #42515b; /* Đặt nền khi tắt */
+  transition: background 150ms ease; /* Làm mượt khi bật */
+} /* Kết thúc rãnh công tắc */
+
+.switch-track::after { /* Tạo nút trượt trên rãnh */
+  position: absolute; /* Đặt nút trong rãnh */
+  top: 3px; /* Căn nút từ trên */
+  left: 3px; /* Đặt nút phía trái khi tắt */
+  width: 12px; /* Đặt chiều rộng nút */
+  height: 12px; /* Đặt chiều cao nút */
+  border-radius: 50%; /* Tạo nút tròn */
+  background: #ffffff; /* Đặt nền nút */
+  content: ""; /* Tạo phần tử giả */
+  transition: transform 150ms ease; /* Làm mượt khi trượt */
+} /* Kết thúc nút trượt */
+
+.auto-refresh-control input:checked + .switch-track { /* Đổi màu khi tự động bật */
+  background: #218c77; /* Dùng nền xanh */
+} /* Kết thúc trạng thái bật */
+
+.auto-refresh-control input:checked + .switch-track::after { /* Trượt nút sang phải */
+  transform: translateX(13px); /* Di chuyển nút */
+} /* Kết thúc trạng thái nút bật */
+
+.auto-refresh-control input:focus-visible + .switch-track { /* Hiển thị tiêu điểm bàn phím */
+  outline: 2px solid var(--mint); /* Vẽ viền dễ thấy */
+  outline-offset: 3px; /* Tách viền khỏi rãnh */
+} /* Kết thúc tiêu điểm công tắc */
+
+.countdown { /* Định dạng đếm ngược */
+  min-width: 30px; /* Giữ chỗ đồng nhất */
+  color: var(--mint); /* Dùng màu nhấn */
+  font-family: ui-monospace, Consolas, monospace; /* Dùng chữ số đều */
+  font-size: 11px; /* Đặt cỡ chữ */
+  text-align: right; /* Căn số sang phải */
+} /* Kết thúc đếm ngược */
+
+.arrival-columns { /* Định dạng nhãn cột bảng */
+  display: grid; /* Tạo các cột thông tin */
+  grid-template-columns: minmax(145px, 1.05fr) minmax(150px, 1fr) minmax(145px, 0.9fr); /* Cân đối độ rộng cột */
+  gap: 15px; /* Tạo khoảng cách cột */
+  padding: 11px 21px; /* Tạo khoảng cách trong */
+  border-top: 1px solid var(--line); /* Phân cách tiêu đề */
+  border-bottom: 1px solid var(--line); /* Phân cách nội dung */
+  background: rgb(0 0 0 / 8%); /* Tạo nền nhãn cột */
+  color: var(--muted); /* Dùng màu chữ phụ */
+  font-size: 8px; /* Đặt cỡ chữ nhỏ */
+  font-weight: 800; /* Làm đậm nhãn */
+  letter-spacing: 0.7px; /* Tăng khoảng cách chữ */
+} /* Kết thúc nhãn cột */
+
+.arrival-row { /* Định dạng một hàng tuyến */
+  display: grid; /* Tạo ba cột thông tin */
+  grid-template-columns: minmax(145px, 1.05fr) minmax(150px, 1fr) minmax(145px, 0.9fr); /* Canh cột theo nhãn */
+  gap: 15px; /* Tạo khoảng cách cột */
+  min-height: 112px; /* Tạo chiều cao tối thiểu */
+  align-items: center; /* Căn thông tin vào giữa */
+  padding: 15px 21px; /* Tạo khoảng cách nội dung */
+  border-bottom: 1px solid var(--line); /* Phân cách các tuyến */
+} /* Kết thúc hàng tuyến */
+
+.arrival-row:last-child { /* Bỏ viền hàng cuối */
+  border-bottom: 0; /* Xóa đường kẻ cuối bảng */
+} /* Kết thúc hàng cuối */
+
+.route-cell { /* Định dạng cột số hiệu tuyến */
+  display: grid; /* Xếp badge và loại xe */
+  justify-items: start; /* Căn nội dung sang trái */
+  gap: 7px; /* Tạo khoảng cách */
+} /* Kết thúc cột tuyến */
+
+.route-badge { /* Định dạng huy hiệu số tuyến */
+  display: inline-flex; /* Giữ badge theo nội dung */
+  min-width: 62px; /* Đặt chiều rộng tối thiểu */
+  min-height: 29px; /* Đặt chiều cao badge */
+  align-items: center; /* Căn chữ theo chiều dọc */
+  justify-content: center; /* Căn chữ vào giữa */
+  padding: 0 10px; /* Tạo khoảng trống ngang */
+  border-radius: 8px; /* Bo góc badge */
+  font-size: 13px; /* Đặt cỡ số tuyến */
+  font-weight: 850; /* Làm đậm số tuyến */
+} /* Kết thúc huy hiệu tuyến */
+
+.route-city { /* Định dạng tuyến xe buýt thường */
+  background: rgb(95 168 255 / 15%); /* Dùng nền xanh lam */
+  color: #80bdff; /* Dùng chữ xanh lam */
+} /* Kết thúc tuyến thường */
+
+.route-express { /* Định dạng tuyến ghế ngồi */
+  background: rgb(195 139 255 / 15%); /* Dùng nền tím */
+  color: #d3a9ff; /* Dùng chữ tím sáng */
+} /* Kết thúc tuyến ghế ngồi */
+
+.route-village { /* Định dạng tuyến xe làng */
+  background: rgb(255 201 107 / 15%); /* Dùng nền vàng */
+  color: #ffd486; /* Dùng chữ vàng sáng */
+} /* Kết thúc tuyến xe làng */
+
+.route-type { /* Định dạng loại xe */
+  color: var(--muted); /* Dùng màu phụ */
+  font-size: 9px; /* Đặt cỡ chữ nhỏ */
+} /* Kết thúc loại xe */
+
+.trip-cell { /* Định dạng cột thời gian đến */
+  display: grid; /* Xếp thông tin chuyến */
+  align-content: center; /* Căn nội dung theo chiều dọc */
+  justify-items: start; /* Căn nội dung sang trái */
+  gap: 5px; /* Tạo khoảng cách thông tin */
+  min-width: 0; /* Cho phép nội dung co */
+} /* Kết thúc ô chuyến */
+
+.trip-time { /* Định dạng thời gian xe đến */
+  color: var(--mint); /* Dùng màu nhấn */
+  font-size: 18px; /* Tăng cỡ thời gian */
+  font-variant-numeric: tabular-nums; /* Giữ độ rộng chữ số */
+  line-height: 1.1; /* Thu gọn chiều cao dòng */
+} /* Kết thúc thời gian xe đến */
+
+.next-trip .trip-time { /* Làm dịu thời gian chuyến kế */
+  color: var(--text); /* Dùng màu chữ chính */
+  font-size: 15px; /* Giảm cỡ chữ */
+} /* Kết thúc thời gian chuyến kế */
+
+.trip-details, /* Định dạng số trạm còn lại */
+.seat-count { /* Định dạng số ghế trống */
+  color: var(--muted); /* Dùng màu chữ phụ */
+  font-size: 9px; /* Đặt cỡ chữ nhỏ */
+} /* Kết thúc thông tin chuyến */
+
+.low-floor-tag { /* Định dạng nhãn xe sàn thấp */
+  color: #8fe2a5; /* Dùng màu xanh dễ nhận biết */
+  font-size: 9px; /* Đặt cỡ chữ nhỏ */
+} /* Kết thúc nhãn xe sàn thấp */
+
+.walk-status { /* Định dạng nhãn canh giờ */
+  display: inline-flex; /* Giữ nhãn theo nội dung */
+  padding: 4px 7px; /* Tạo khoảng trống */
+  border-radius: 6px; /* Bo góc nhãn */
+  font-size: 8px; /* Đặt cỡ chữ nhỏ */
+  font-weight: 750; /* Làm rõ trạng thái */
+} /* Kết thúc nhãn canh giờ */
+
+.walk-ready { /* Định dạng trạng thái kịp giờ */
+  background: rgb(88 224 186 / 12%); /* Dùng nền xanh */
+  color: var(--mint); /* Dùng chữ xanh */
+} /* Kết thúc trạng thái kịp giờ */
+
+.walk-tight { /* Định dạng trạng thái sát giờ */
+  background: rgb(255 201 107 / 12%); /* Dùng nền vàng */
+  color: var(--amber); /* Dùng chữ vàng */
+} /* Kết thúc trạng thái sát giờ */
+
+.walk-missed { /* Định dạng trạng thái dễ lỡ chuyến */
+  background: rgb(255 133 133 / 12%); /* Dùng nền đỏ nhạt */
+  color: var(--red); /* Dùng chữ đỏ */
+} /* Kết thúc trạng thái dễ lỡ */
+
+.walk-unknown { /* Định dạng trạng thái chưa có ETA */
+  color: var(--muted); /* Dùng màu phụ */
+} /* Kết thúc trạng thái chưa có ETA */
+
+.empty-state, /* Định dạng trạng thái không có chuyến */
+.loading-state { /* Định dạng trạng thái đang tải */
+  display: grid; /* Xếp nội dung thành cột */
+  min-height: 240px; /* Tạo vùng thông báo đủ rộng */
+  align-content: center; /* Căn giữa theo chiều dọc */
+  justify-items: center; /* Căn giữa theo chiều ngang */
+  padding: 30px; /* Tạo khoảng trống quanh nội dung */
+  color: var(--muted); /* Dùng màu phụ */
+  text-align: center; /* Căn chữ giữa */
+} /* Kết thúc trạng thái bảng */
+
+.empty-state[hidden], /* Ẩn trạng thái rỗng khi có xe */
+.loading-state[hidden] { /* Ẩn trạng thái tải khi hoàn tất */
+  display: none; /* Ghi đè kiểu grid */
+} /* Kết thúc trạng thái ẩn */
+
+.empty-icon { /* Định dạng biểu tượng trạng thái rỗng */
+  margin-bottom: 10px; /* Tách biểu tượng với tiêu đề */
+  color: var(--mint); /* Dùng màu nhấn */
+  font-size: 32px; /* Tăng cỡ biểu tượng */
+} /* Kết thúc biểu tượng rỗng */
+
+.empty-state h3 { /* Định dạng tiêu đề trạng thái rỗng */
+  margin-bottom: 7px; /* Tạo khoảng cách mô tả */
+  color: var(--text); /* Dùng màu chữ chính */
+  font-size: 14px; /* Đặt cỡ chữ */
+} /* Kết thúc tiêu đề rỗng */
+
+.empty-state p { /* Định dạng mô tả trạng thái rỗng */
+  max-width: 360px; /* Giới hạn chiều dài dòng */
+  margin-bottom: 0; /* Bỏ lề dưới */
+  font-size: 11px; /* Đặt cỡ chữ nhỏ */
+  line-height: 1.6; /* Tăng độ dễ đọc */
+} /* Kết thúc mô tả rỗng */
+
+.loading-state { /* Định dạng vùng đang tải */
+  display: flex; /* Xếp vòng quay và nội dung */
+  min-height: 220px; /* Đặt chiều cao vùng tải */
+  flex-direction: column; /* Xếp nội dung theo cột */
+  gap: 14px; /* Tạo khoảng cách vòng quay */
+  font-size: 12px; /* Đặt cỡ chữ */
+} /* Kết thúc vùng tải */
+
+.spinner { /* Tạo vòng quay đang tải */
+  width: 26px; /* Đặt chiều rộng vòng */
+  height: 26px; /* Đặt chiều cao vòng */
+  border: 2px solid var(--line); /* Tạo vòng nền */
+  border-top-color: var(--mint); /* Tạo phần màu chuyển động */
+  border-radius: 50%; /* Tạo hình tròn */
+  animation: spin 750ms linear infinite; /* Xoay vòng liên tục */
+} /* Kết thúc vòng quay */
+
+@keyframes spin { /* Khai báo chuyển động vòng quay */
+  to { transform: rotate(360deg); } /* Xoay đủ một vòng */
+} /* Kết thúc chuyển động */
+
+.board-footer { /* Định dạng chân bảng xe */
+  display: flex; /* Xếp trạng thái và tên hệ thống */
+  justify-content: space-between; /* Đẩy nội dung sang hai bên */
+  padding: 12px 21px; /* Tạo khoảng cách chân bảng */
+  border-top: 1px solid var(--line); /* Phân cách với danh sách xe */
+  color: var(--muted); /* Dùng màu chữ phụ */
+  font-size: 9px; /* Đặt cỡ chữ nhỏ */
+} /* Kết thúc chân bảng */
+
+.page-footer { /* Định dạng dòng cuối trang */
+  padding: 22px 0 30px; /* Tạo khoảng cách xung quanh */
+  color: var(--muted); /* Dùng màu phụ */
+  font-size: 10px; /* Đặt cỡ chữ nhỏ */
+  text-align: center; /* Căn dòng vào giữa */
+} /* Kết thúc dòng cuối trang */
+
+.light-theme { /* Khai báo màu cho giao diện sáng */
+  color-scheme: light; /* Bật chế độ điều khiển sáng */
+  --page: #f0f5f4; /* Đổi nền toàn trang */
+  --surface: #ffffff; /* Đổi nền thẻ */
+  --raised: #edf3f2; /* Đổi màu thẻ nổi */
+  --line: #dce6e3; /* Đổi màu đường viền */
+  --text: #1b2c33; /* Đổi màu chữ chính */
+  --muted: #71838a; /* Đổi màu chữ phụ */
+  --mint: #087f70; /* Đổi màu nhấn */
+  --amber: #a76900; /* Đổi màu cảnh báo */
+  --red: #b42318; /* Đổi màu lỗi */
+} /* Kết thúc bảng màu sáng */
+
+body.light-theme { /* Định dạng nền sáng */
+  background: radial-gradient(ellipse at 70% -30%, #dff4ef 0, transparent 48%), var(--page); /* Tạo nền xanh nhạt */
+} /* Kết thúc nền sáng */
+
+@media (max-width: 960px) { /* Điều chỉnh bố cục cho màn hình vừa */
+  .dashboard-grid { /* Thu gọn cột trạm */
+    grid-template-columns: minmax(240px, 0.75fr) minmax(0, 1.6fr); /* Cân lại hai cột */
+    gap: 14px; /* Giảm khoảng cách cột */
+  } /* Kết thúc lưới vừa */
+  .arrival-columns, /* Thu gọn nhãn cột */
+  .arrival-row { /* Thu gọn hàng xe */
+    grid-template-columns: minmax(110px, 0.85fr) minmax(130px, 1fr) minmax(120px, 0.9fr); /* Thu hẹp cột xe */
+    gap: 10px; /* Giảm khoảng cách cột */
+    padding-right: 15px; /* Giảm lề phải */
+    padding-left: 15px; /* Giảm lề trái */
+  } /* Kết thúc lưới xe vừa */
+} /* Kết thúc điều chỉnh màn hình vừa */
+
+@media (max-width: 720px) { /* Điều chỉnh giao diện điện thoại */
+  .app-shell { /* Tăng diện tích nội dung */
+    width: min(100% - 28px, 560px); /* Thu hẹp lề trang */
+  } /* Kết thúc vùng bao điện thoại */
+  .hero { /* Xếp tiêu đề và chế độ theo cột */
+    min-height: 0; /* Bỏ chiều cao cố định */
+    align-items: flex-start; /* Căn nội dung sang trái */
+    flex-direction: column; /* Xếp thành hai hàng */
+    padding: 30px 0 20px; /* Điều chỉnh khoảng cách */
+  } /* Kết thúc tiêu đề điện thoại */
+  .mode-switch { /* Cho bộ chọn chiếm chiều rộng phù hợp */
+    width: 100%; /* Dùng toàn bộ chiều rộng */
+  } /* Kết thúc bộ chọn điện thoại */
+  .mode-button { /* Cho nút chế độ cùng độ rộng */
+    flex: 1; /* Chia đều vùng chọn */
+  } /* Kết thúc nút chế độ điện thoại */
+  .dashboard-grid { /* Xếp trạm lên trên bảng xe */
+    grid-template-columns: 1fr; /* Dùng một cột */
+  } /* Kết thúc bố cục điện thoại */
+  .sidebar { /* Xếp bảng trạm và tiện ích phụ */
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* Chia đôi cột phụ */
+  } /* Kết thúc cột phụ điện thoại */
+  .station-panel { /* Cho bảng trạm chiếm toàn hàng */
+    grid-row: span 2; /* Tận dụng chiều cao hai thẻ */
+  } /* Kết thúc bảng trạm điện thoại */
+  .station-banner { /* Thu gọn thẻ thông tin trạm */
+    align-items: flex-start; /* Căn thông tin lên trên */
+    flex-direction: column; /* Xếp nút làm mới xuống dưới */
+    gap: 13px; /* Tạo khoảng cách giữa nhóm */
+  } /* Kết thúc thẻ trạm điện thoại */
+  .station-banner-actions { /* Dàn đều giờ và nút */
+    width: 100%; /* Dùng toàn bộ chiều rộng */
+    justify-content: space-between; /* Đẩy giờ và nút ra hai bên */
+  } /* Kết thúc nhóm làm mới */
+  .arrival-columns, /* Thu gọn nhãn cột xe */
+  .arrival-row { /* Thu gọn hàng xe */
+    grid-template-columns: minmax(80px, 0.75fr) minmax(110px, 1fr) minmax(100px, 0.9fr); /* Đặt cột vừa điện thoại */
+    gap: 8px; /* Giảm khoảng cách */
+    padding-right: 12px; /* Giảm lề phải */
+    padding-left: 12px; /* Giảm lề trái */
+  } /* Kết thúc hàng xe điện thoại */
+  .arrival-columns { /* Thu gọn nhãn cột */
+    font-size: 7px; /* Giảm cỡ nhãn */
+    letter-spacing: 0; /* Giảm khoảng cách ký tự */
+  } /* Kết thúc nhãn cột điện thoại */
+  .arrival-row { /* Thu gọn chiều cao hàng */
+    min-height: 105px; /* Giữ đủ chỗ cho thông tin chuyến */
+  } /* Kết thúc hàng xe điện thoại */
+  .trip-time { /* Thu nhỏ thời gian xe đến */
+    font-size: 15px; /* Điều chỉnh cỡ giờ */
+  } /* Kết thúc thời gian điện thoại */
+} /* Kết thúc điều chỉnh điện thoại */
+
+@media (max-width: 460px) { /* Điều chỉnh màn hình điện thoại nhỏ */
+  .app-shell { /* Thu hẹp lề trang nhỏ */
+    width: calc(100% - 20px); /* Chừa lề mười pixel */
+  } /* Kết thúc vùng trang nhỏ */
+  .topbar { /* Thu gọn thanh đầu trang */
+    min-height: 64px; /* Giảm chiều cao */
+  } /* Kết thúc thanh đầu trang nhỏ */
+  .sidebar { /* Xếp các thẻ phụ theo một cột */
+    grid-template-columns: 1fr; /* Dùng một cột trên màn hình rất nhỏ */
+  } /* Kết thúc cột phụ nhỏ */
+  .station-panel { /* Trả bảng trạm về một hàng */
+    grid-row: auto; /* Bỏ span hai hàng */
+  } /* Kết thúc bảng trạm nhỏ */
+  .alert-banner { /* Xếp cảnh báo thành nhiều dòng */
+    align-items: flex-start; /* Căn nội dung lên trên */
+    flex-wrap: wrap; /* Cho phép nút xuống dòng */
+  } /* Kết thúc cảnh báo nhỏ */
+  .alert-banner p { /* Cho thông báo chiếm hàng rộng */
+    flex-basis: calc(100% - 40px); /* Chừa chỗ biểu tượng */
+  } /* Kết thúc nội dung cảnh báo nhỏ */
+  .alert-banner button { /* Đẩy thao tác dự phòng vào hàng tiếp */
+    margin-left: 36px; /* Căn nút dưới nội dung */
+  } /* Kết thúc nút cảnh báo nhỏ */
+  .board-heading { /* Thu gọn tiêu đề bảng */
+    gap: 8px; /* Giảm khoảng cách */
+    padding-right: 13px; /* Giảm lề phải */
+    padding-left: 13px; /* Giảm lề trái */
+  } /* Kết thúc tiêu đề nhỏ */
+  .arrival-columns, /* Thu gọn nhãn cột nhỏ */
+  .arrival-row { /* Thu gọn hàng xe nhỏ */
+    grid-template-columns: minmax(68px, 0.68fr) minmax(96px, 1fr) minmax(84px, 0.85fr); /* Cân lại các cột */
+    gap: 5px; /* Giảm khoảng cách */
+    padding-right: 9px; /* Giảm lề phải */
+    padding-left: 9px; /* Giảm lề trái */
+  } /* Kết thúc hàng xe nhỏ */
+  .route-badge { /* Thu gọn badge tuyến */
+    min-width: 52px; /* Giảm chiều rộng tối thiểu */
+    padding-right: 7px; /* Giảm lề ngang */
+    padding-left: 7px; /* Giảm lề ngang */
+    font-size: 11px; /* Giảm cỡ số tuyến */
+  } /* Kết thúc badge nhỏ */
+  .trip-time { /* Thu gọn thời gian chuyến đầu */
+    font-size: 13px; /* Giảm cỡ giờ */
+  } /* Kết thúc giờ chuyến đầu nhỏ */
+  .next-trip .trip-time { /* Thu gọn thời gian chuyến kế */
+    font-size: 12px; /* Giảm cỡ chữ */
+  } /* Kết thúc giờ chuyến sau nhỏ */
+  .walk-status { /* Thu gọn nhãn canh giờ */
+    padding: 3px 5px; /* Giảm khoảng trống */
+    font-size: 7px; /* Giảm cỡ chữ */
+  } /* Kết thúc trạng thái nhỏ */
+} /* Kết thúc điều chỉnh điện thoại nhỏ */
