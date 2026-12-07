@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>경기도 관광지·관광식당 현황</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="hero-copy">
+        <h1>경기도 관광지·관광식당 현황</h1>
+        <p>'일러스트' 표시가 있는 이미지는 실제 장소의 모습이 아닙니다.</p>
+      </div>
+      <svg class="hero-landscape" viewBox="0 0 640 220" role="img" aria-label="산과 해가 있는 풍경 일러스트">
+        <circle cx="488" cy="68" r="32" fill="#f3c874"/>
+        <path d="M0 166 122 67l93 77 91-99 154 126 80-72 100 76v45H0Z" fill="#9dc8b5"/>
+        <path d="m0 188 144-91 104 83 105-69 114 88 77-68 96 65v24H0Z" fill="#648f7d"/>
+        <path d="M0 194c94-17 153 18 250 0s158-12 236 1 109 1 154-7v32H0Z" fill="#d5e7d7"/>
+        <path d="m111 76 11-9 12 10-10-3-7 5Zm185-23 10-8 12 9-10-3-8 5Zm168 37 10-8 12 9-10-3-8 5Z" fill="#f8f6ed"/>
+      </svg>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="데이터 유형">
+      <button id="tab-spots" class="tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-spots">관광지</button>
+      <button id="tab-restaurants" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-restaurants">관광식당</button>
+    </nav>
+
+    <section id="panel-spots" class="tab-panel" role="tabpanel" aria-labelledby="tab-spots">
+      <div class="filter-bar" aria-label="관광지 검색 필터">
+        <label>
+          <span>시군</span>
+          <select id="spot-sigun" class="filter-control">
+            <option value="">전체</option>
+          </select>
+        </label>
+        <label>
+          <span>구분</span>
+          <select id="spot-div" class="filter-control">
+            <option value="">전체</option>
+          </select>
+        </label>
+        <label class="name-filter">
+          <span>이름 검색</span>
+          <input id="spot-name" class="filter-control" type="search" placeholder="관광지명 검색">
+        </label>
+      </div>
+
+      <p id="spot-count" class="result-count" aria-live="polite"></p>
+      <div id="spot-status" class="status" aria-live="polite"></div>
+      <div id="spot-grid" class="card-grid"></div>
+    </section>
+
+    <section id="panel-restaurants" class="tab-panel" role="tabpanel" aria-labelledby="tab-restaurants" hidden>
+      <p class="state-note">영업상태가 "영업중"인 행만 표시합니다.</p>
+      <div class="filter-bar" aria-label="관광식당 검색 필터">
+        <label>
+          <span>시군</span>
+          <select id="restaurant-sigun" class="filter-control">
+            <option value="">전체</option>
+          </select>
+        </label>
+        <label class="name-filter">
+          <span>이름 검색</span>
+          <input id="restaurant-name" class="filter-control" type="search" placeholder="사업장명 검색">
+        </label>
+      </div>
+
+      <p id="restaurant-count" class="result-count" aria-live="polite"></p>
+      <div id="restaurant-status" class="status" aria-live="polite"></div>
+      <div id="restaurant-grid" class="card-grid"></div>
+    </section>
+
+    <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-heading">
+        <h2 id="dialog-title"></h2>
+        <button id="dialog-close" class="dialog-close" type="button" aria-label="닫기">닫기</button>
+      </div>
+      <div id="dialog-content"></div>
+    </dialog>
+  </main>
+
+  <footer>
+    <p>출처: 경기데이터드림 · 사진: 한국관광공사 TourAPI</p>
+    <p>
+      <a href="https://data.gg.go.kr/portal/data/service/selectServicePage.do?infId=1RLM5SEX28H22J8BP1L71055259&amp;infSeq=3">관광지 현황</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://data.gg.go.kr/portal/data/service/selectServicePage.do?infId=9AK88EDS9D4424XI4HP6393196&amp;infSeq=3">관광식당 현황</a>
+    </p>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
