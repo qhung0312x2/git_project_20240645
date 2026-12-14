@@ -10,6 +10,8 @@ import { state } from './game-state.js';
 import { scene } from './scene-setup.js';
 import { getBlockKey, isBlockExposed, createChunkBlocks } from './terrain.js';
 import { getBlockMaterials } from './block-textures.js';
+// [NEW] 블록이 바뀔 때마다 저장을 예약한다 (storage.js 는 chunk-manager 를 import 하지 않아 순환이 없다)
+import { scheduleSave } from './storage.js';
 
 // [NEW] 모든 청크 mesh 가 같은 상자 모양을 공유한다 (mesh 를 다시 만들어도 모양은 새로 만들지 않는다)
 const blockGeometry = new THREE.BoxGeometry(1, 1, 1);
@@ -321,6 +323,25 @@ export function setBlockAt(x, y, z, blockType) {
       if (neighborChunk) rebuildChunkMesh(neighborChunk);
     }
   }
+
+  // [NEW] 변경이 끝난 맨 끝에서 저장을 예약한다 (디바운스라 연속 변경은 한 번만 저장된다)
+  scheduleSave();
+}
+
+/**
+ * [NEW] 로드된 모든 청크를 치우고 주변 청크를 처음부터 다시 만든다. 세계 초기화에 쓴다.
+ *
+ * @param {number} blockX - 카메라 위치의 블록 x 좌표
+ * @param {number} blockZ - 카메라 위치의 블록 z 좌표
+ * @returns {void}
+ */
+export function rebuildAllChunks(blockX, blockZ) {
+  // [NEW] 순회 중 state.chunks 가 바뀌므로 먼저 배열 복사본을 만든다
+  for (const chunk of Array.from(state.chunks.values())) {
+    unloadChunk(chunk.cx, chunk.cz);
+  }
+  // [NEW] 상한 없이(Infinity) 만들어 초기화 직후 빈 땅이 보이지 않게 한다
+  updateChunksAround(blockX, blockZ, Infinity);
 }
 
 /**

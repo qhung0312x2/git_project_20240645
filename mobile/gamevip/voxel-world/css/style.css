@@ -187,6 +187,34 @@ body {
   text-shadow: 0 0 2px var(--crosshair-shadow);
 }
 
+/* [NEW] 세계 초기화 같은 짧은 안내를 화면 위쪽 가운데에 띄운다. */
+#game-message {
+  /* [NEW] 페이지가 아니라 화면을 기준으로 고정한다. */
+  position: fixed;
+  /* [NEW] 화면 위에서 조금 띄운다. */
+  top: 10%;
+  /* [NEW] 가로 가운데 기준점을 잡는다. */
+  left: 50%;
+  /* [NEW] 자신의 절반만큼 왼쪽으로 당겨 정확히 가운데에 둔다. */
+  transform: translateX(-50%);
+  /* [NEW] 흰 글씨로 어두운 하늘과 밝은 땅 모두에서 눈에 띄게 한다. */
+  color: #ffffff;
+  /* [NEW] 읽기 편한 크기로 키운다. */
+  font-size: 1.25rem;
+  /* [NEW] 어두운 그림자로 밝은 배경에서도 윤곽을 살린다. */
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.9);
+  /* [NEW] 문구가 마우스 클릭을 가로채지 않게 한다. */
+  pointer-events: none;
+  /* [NEW] 조준점·인벤토리·시작 안내보다 위에 그린다. */
+  z-index: 10;
+}
+
+/* [NEW] id 선택자가 class 를 이기므로 id 와 함께 써서 숨긴다. */
+#game-message.is-hidden {
+  /* [NEW] 안내가 없을 때는 완전히 숨긴다. */
+  display: none;
+}
+
 /* 시작 안내가 게임 화면 전체를 덮도록 고정 배치한다. */
 #start-screen {
   /* 화면 스크롤과 관계없이 뷰포트를 덮는다. */

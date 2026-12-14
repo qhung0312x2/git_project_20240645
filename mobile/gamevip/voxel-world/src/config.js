@@ -66,4 +66,19 @@ export const CONFIG = {
   // [NEW] PLACED_BLOCK_TYPE 삭제: 놓을 블록 종류는 이제 state.selectedBlockType 으로 고른다
   MOUSE_BUTTON_BREAK: 0,      // 블록을 부수는 마우스 버튼 번호 (0 = 왼쪽)
   MOUSE_BUTTON_PLACE: 2,      // 블록을 놓는 마우스 버튼 번호 (2 = 오른쪽)
+  STORAGE_KEY: 'voxelWorld:changedBlocks:v1', // [NEW] localStorage 키. 저장 형식을 바꾸면 v2 로 올려 옛 저장과 섞이지 않게 한다
+  SAVE_DELAY_MS: 500,         // [NEW] 마지막 변경 후 이만큼 기다렸다 저장한다. 연속 설치·파괴를 한 번에 저장해 부하를 줄인다
+  RESET_KEY_CODE: 'KeyR',     // [NEW] 세계 초기화 키의 event.code. 위치 기준이라 키보드 배열이 달라도 같은 키다
+  RESET_CONFIRM_WINDOW_MS: 2000, // [NEW] 첫 입력 후 이 시간 안에 한 번 더 눌러야 초기화한다. 실수로 지우는 것을 막는다
+  RESET_PROMPT_TEXT: 'Press R again to reset the world', // [NEW] 첫 입력 때 보여 줄 확인 안내 문구
+  RESET_DONE_TEXT: 'World reset', // [NEW] 초기화가 끝났음을 알리는 문구
+  MESSAGE_DONE_DISPLAY_MS: 1500, // [NEW] 완료 문구를 보이는 시간. 읽을 만큼은 길고 화면을 오래 가리지 않게
+  PARTICLES_PER_BREAK: 10,    // [NEW] 블록 하나를 부술 때 튀는 파편 수. 적으면 밋밋하고 많으면 느려진다
+  PARTICLE_SIZE: 0.12,        // [NEW] 파편 정육면체 한 변(블록 단위). 블록보다 훨씬 작아야 파편처럼 보인다
+  PARTICLE_LIFETIME_SEC: 1,   // [NEW] 파편이 사라지기까지의 시간(초)
+  PARTICLE_GRAVITY: 15,       // [NEW] 파편에 작용하는 초당 중력 가속도. 플레이어보다 약해 둥실 떨어지는 느낌을 준다
+  PARTICLE_SPEED_MIN: 1.5,    // [NEW] 파편의 최소 수평 속도. 너무 느리면 제자리에 뭉친다
+  PARTICLE_SPEED_MAX: 4,      // [NEW] 파편의 최대 수평 속도. 너무 빠르면 멀리 날아가 보기 어렵다
+  PARTICLE_UP_SPEED: 3,       // [NEW] 파편이 위로 튀는 최대 속도(0 ~ 이 값 사이 무작위)
+  MAX_PARTICLES: 200,         // [NEW] 동시에 존재하는 파편 상한. 연속으로 부술 때 객체가 쌓여 느려지는 것을 막는다
 };

@@ -11,6 +11,8 @@ import { camera } from './scene-setup.js';
 import { getBlockKey } from './terrain.js';
 // [NEW] 지형 mesh 가 청크마다 하나씩이라, 광선 대상 목록과 블록 변경(+해당 청크만 다시 만들기)을 chunk-manager 에서 가져온다
 import { getChunkMeshes, setBlockAt } from './chunk-manager.js';
+// [NEW] 블록을 부술 때 튀는 파편
+import { spawnBreakParticles } from './particles.js';
 
 // ===== 블록 조준·파괴·설치 =====
 // 화면 가운데에서 앞으로 보이지 않는 "광선"을 쏘아, 처음 닿는 블록이 무엇인지 알아낸다 (Raycaster)
@@ -59,8 +61,12 @@ function findTargetedBlock() {
  * @param {{x:number, y:number, z:number}} target - 부술 블록 좌표
  */
 function breakBlock(target) {
+  // [NEW] 지우고 나면 종류를 알 수 없으므로, 지우기 전에 종류를 읽어 둔다 (파편 색을 정하는 데 쓴다)
+  const blockType = state.terrainBlocks.get(getBlockKey(target.x, target.y, target.z));
   // [NEW] null = 제거. 변경 기록(modifiedBlocks)과 mesh 갱신까지 chunk-manager 가 한 번에 처리한다
   setBlockAt(target.x, target.y, target.z, null);
+  // [NEW] 블록이 사라진 자리에서 같은 색 파편을 튀긴다
+  spawnBreakParticles(target.x, target.y, target.z, blockType);
 }
 
 /**

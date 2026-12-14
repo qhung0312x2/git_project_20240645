@@ -11,6 +11,7 @@ export const gameCanvas = document.getElementById('game-canvas');
 export const startScreen = document.getElementById('start-screen');
 export const crosshair = document.getElementById('crosshair'); // 화면 가운데 조준점
 export const inventoryBar = document.getElementById('inventory-bar'); // [NEW] 화면 아래 인벤토리 칸을 담는 막대
+export const gameMessage = document.getElementById('game-message'); // [NEW] 화면 위쪽의 안내 문구(세계 초기화 확인 등)
 
 // ===== 상태 =====
 // 바뀌는 값은 state 한곳에 모은다
@@ -25,4 +26,5 @@ export const state = {
   terrainBlocks: new Map(),  // [NEW] 지금 로드된 청크의 블록만 담는다(충돌 검사용). 키 "x,y,z" → 블록 종류
   chunks: new Map(),         // [NEW] 로드된 청크. 키 "cx,cz" → { cx, cz, meshes(종류 → InstancedMesh 의 Map, [NEW] Part 7), blockKeys(그 청크 블록 키의 Set) }
   modifiedBlocks: new Map(), // [NEW] 플레이어가 바꾼 블록만. 키 "x,y,z" → 블록 종류, 또는 null(자연 블록을 부숨). 청크가 다시 생겨도 복원하고 Part 8 저장에도 쓴다
+  particles: [], // [NEW] 블록을 부술 때 튀는 파편. 항목 { mesh(THREE.Mesh), velocity(THREE.Vector3), ageSec(나이 초) }
 };

@@ -20,6 +20,10 @@ import {
 import { handleMouseDown, handleContextMenu } from './block-interaction.js';
 // [NEW] 인벤토리 칸 만들기와 숫자키 선택
 import { initInventory, handleInventoryKeyDown } from './inventory.js';
+// [NEW] 저장 불러오기·즉시 저장, 파편 갱신, R 키 두 번 눌러 세계 초기화
+import { loadModifiedBlocks, saveNow } from './storage.js';
+import { updateParticles } from './particles.js';
+import { handleResetKeyDown } from './world-reset.js';
 
 // ===== 마우스로 시야 돌리기 =====
 /**
@@ -113,6 +117,8 @@ function runGameLoop() {
   );
   // WASD와 수직 물리를 적용한 뒤 그리기 단계로 넘어간다
   updatePlayer(dtSeconds);
+  // [NEW] 파편을 움직이고 수명이 다한 것을 치운다
+  updateParticles(dtSeconds);
   renderer.render(scene, camera);
 }
 
@@ -121,6 +127,8 @@ function runGameLoop() {
  * 게임을 처음 준비하고 이벤트를 연결한 뒤 루프를 시작한다.
  */
 function initGame() {
+  // [NEW] 저장된 변경을 청크를 만들기 전에 읽어야 createChunk 가 그 변경을 지형에 적용한다
+  loadModifiedBlocks();
   // [NEW] 시작 지점(0, 0) 주변 청크를 한 번에 전부 만든다 (Infinity = 프레임당 상한 없음)
   // NOTE: 카메라를 놓기 전에 만들어야 첫 프레임부터 발밑에 땅이 있다
   updateChunksAround(0, 0, Infinity);
@@ -138,6 +146,13 @@ function initGame() {
   document.addEventListener('keyup', handleKeyUp);
   // [NEW] 숫자키 1~4 로 놓을 블록 종류 고르기
   document.addEventListener('keydown', handleInventoryKeyDown);
+  // [NEW] R 키를 2초 안에 두 번 누르면 세계 초기화
+  document.addEventListener('keydown', handleResetKeyDown);
+  // [NEW] 탭을 닫거나 숨기기 직전에 대기 중인 저장을 바로 실행해 마지막 변경을 놓치지 않는다
+  window.addEventListener('pagehide', saveNow);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveNow();
+  });
   // 블록 부수기·놓기, 그리고 우클릭 메뉴 막기
   document.addEventListener('mousedown', handleMouseDown);
   document.addEventListener('contextmenu', handleContextMenu);
