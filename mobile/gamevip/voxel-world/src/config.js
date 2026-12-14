@@ -15,10 +15,15 @@ export const CONFIG = {
   NOISE_SCALE: 0.04,          // 작을수록 완만하고 넓은 언덕, 클수록 잘고 가파른 지형
   NOISE_DETAIL_SCALE: 0.1,    // 큰 언덕 위에 얹는 작은 울퉁불퉁함의 크기
   NOISE_DETAIL_WEIGHT: 0.3,   // 작은 울퉁불퉁함의 비중 (0이면 매끈, 1이면 큰 언덕과 같은 세기)
-  BLOCK_LIGHTNESS_LOW: 0.25,  // 가장 낮은 블록의 밝기 (0~1). 높이 차이가 눈에 보이게 하려는 값
-  BLOCK_LIGHTNESS_HIGH: 0.5,  // 가장 높은 블록의 밝기 (0~1)
-  BLOCK_HUE: 0.33,            // 블록 색조 (0.33 = 초록)
-  BLOCK_SATURATION: 0.5,      // 블록 채도 (0~1)
+  BLOCK_BRIGHTNESS_LOW: 0.75, // [NEW] 가장 낮은 블록에 곱하는 밝기 (0~1). 높이 차이가 보이되 텍스처 색이 변하지 않을 만큼만 어둡게
+  BLOCK_BRIGHTNESS_HIGH: 1.0, // [NEW] 가장 높은 블록에 곱하는 밝기 (1이면 텍스처 원래 색)
+  BLOCK_TEXTURES: {           // [NEW] 블록 종류별 면 텍스처. 로딩에 실패하면 fallbackColor 로 칠한다
+    grass: {
+      top: { file: 'assets/textures/grass-top.png', fallbackColor: 0x5da130 },    // 윗면: 잔디
+      side: { file: 'assets/textures/dirt-side.png', fallbackColor: 0x8b5a2b },   // 옆면: 풀이 덮인 흙
+      bottom: { file: 'assets/textures/dirt-side.png', fallbackColor: 0x8b5a2b }, // 아랫면: 흙 (새 이미지가 생기면 바꾼다)
+    },
+  },
   AMBIENT_LIGHT_INTENSITY: 0.6, // 모든 면을 고르게 비추는 빛의 세기
   SUN_LIGHT_INTENSITY: 0.8,   // 한 방향에서 오는 햇빛의 세기. 면마다 밝기가 달라 입체감이 생긴다
   CAMERA_FOV_DEG: 75,         // 시야각(도). 클수록 넓게 보임

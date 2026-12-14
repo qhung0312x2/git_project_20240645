@@ -9,6 +9,7 @@ import { CONFIG } from './config.js';
 import { state } from './game-state.js';
 import { scene } from './scene-setup.js';
 import { createSimplexNoise2D } from './simplex-noise.js';
+import { getBlockMaterials } from './block-textures.js'; // [NEW]
 
 // 프로그램 시작 때 한 번만 만든다. 시드가 같으므로 새로고침해도 같은 지형이다
 const getNoise = createSimplexNoise2D(CONFIG.NOISE_SEED);
@@ -17,9 +18,11 @@ const getNoise = createSimplexNoise2D(CONFIG.NOISE_SEED);
 // 좌표 약속: 블록 (x, y, z) 의 "중심"이 정수 좌표이고, 한 변 길이는 1이다.
 // 그래서 블록 윗면의 높이는 y + 0.5 이다.
 
-// 모든 블록이 같은 모양·재질을 쓰므로 한 번만 만들어 둔다 (mesh 를 새로 만들 때마다 다시 만들지 않는다)
+// 모든 블록이 같은 모양을 쓰므로 한 번만 만들어 둔다 (mesh 를 새로 만들 때마다 다시 만들지 않는다)
 const blockGeometry = new THREE.BoxGeometry(1, 1, 1);
-const blockMaterial = new THREE.MeshLambertMaterial();
+// [NEW] 재질(텍스처)은 block-textures.js 가 종류별로 한 번만 만들어 둔다
+// NOTE: 지금 블록은 모두 'grass' 한 종류라 mesh 하나에 이 재질을 쓴다. Part 7 에서 종류가 늘면 종류마다 mesh 를 나눈다
+const TERRAIN_BLOCK_TYPE = 'grass';
 
 /**
  * 블록 하나의 좌표를 문자열 키로 바꾼다. (예: 10, 5, -3 → "10,5,-3")
@@ -113,9 +116,14 @@ export function buildTerrainMesh(blocks) {
   }
 
   // 2) 모양과 재질은 맨 위에서 한 번만 만든 것을 계속 쓴다. 색은 블록마다 따로 준다
-  const terrainMesh = new THREE.InstancedMesh(blockGeometry, blockMaterial, exposedPositions.length);
+  // [NEW] 재질 배열을 넘기면 BoxGeometry 의 여섯 면이 각각 다른 텍스처를 쓴다
+  const terrainMesh = new THREE.InstancedMesh(
+    blockGeometry,
+    getBlockMaterials(TERRAIN_BLOCK_TYPE),
+    exposedPositions.length
+  );
 
-  // 3) 블록마다 위치와 색을 정해 넣는다
+  // 3) 블록마다 위치와 밝기를 정해 넣는다
   const placeholder = new THREE.Object3D(); // 위치 계산용 빈 물체
   const blockColor = new THREE.Color();
   exposedPositions.forEach(({ x, y, z }, index) => {
@@ -123,11 +131,11 @@ export function buildTerrainMesh(blocks) {
     placeholder.updateMatrix();
     terrainMesh.setMatrixAt(index, placeholder.matrix);
 
-    // 높을수록 밝게 칠해서 산과 계곡이 한눈에 구분되게 한다
+    // [NEW] 높을수록 밝게 해서 산과 계곡이 구분되게 한다. 회색(r=g=b)이라 텍스처 색조는 바뀌지 않고 밝기만 곱해진다
     const heightRatio = y / (CONFIG.MAX_TERRAIN_HEIGHT - 1);
-    const lightness =
-      CONFIG.BLOCK_LIGHTNESS_LOW + (CONFIG.BLOCK_LIGHTNESS_HIGH - CONFIG.BLOCK_LIGHTNESS_LOW) * heightRatio;
-    blockColor.setHSL(CONFIG.BLOCK_HUE, CONFIG.BLOCK_SATURATION, lightness);
+    const brightness =
+      CONFIG.BLOCK_BRIGHTNESS_LOW + (CONFIG.BLOCK_BRIGHTNESS_HIGH - CONFIG.BLOCK_BRIGHTNESS_LOW) * heightRatio;
+    blockColor.setRGB(brightness, brightness, brightness);
     terrainMesh.setColorAt(index, blockColor);
   });
   scene.add(terrainMesh);
