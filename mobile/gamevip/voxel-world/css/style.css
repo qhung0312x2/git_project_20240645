@@ -14,6 +14,14 @@
   --start-screen-text-color: #ffffff;
   /* 안내 문구를 읽기 편한 크기로 표시한다. */
   --instruction-font-size: 1rem;
+  /* [NEW] 조준점의 가로와 세로 크기를 한 곳에서 조절한다. */
+  --crosshair-size: 16px;
+  /* [NEW] 조준점을 이루는 두 선의 두께를 정한다. */
+  --crosshair-thickness: 2px;
+  /* [NEW] 밝은 하늘 위에서도 보이도록 선을 흰색으로 표시한다. */
+  --crosshair-color: #ffffff;
+  /* [NEW] 어두운 그림자로 밝은 배경에서도 선의 윤곽을 살린다. */
+  --crosshair-shadow: rgba(0, 0, 0, 0.9);
 }
 
 /* 브라우저마다 다른 기본 여백과 상자 계산 방식을 통일한다. */
@@ -38,6 +46,67 @@ body {
   width: var(--screen-width);
   /* 캔버스 높이를 브라우저 화면에 맞춘다. */
   height: var(--screen-height);
+}
+
+/* [NEW] 시야 방향을 빠르게 파악하도록 조준점을 뷰포트 가운데 고정한다. */
+#crosshair {
+  /* [NEW] 페이지 내용이 아니라 화면을 기준으로 위치를 고정한다. */
+  position: fixed;
+  /* [NEW] 화면 가운데를 기준점으로 삼는다. */
+  top: 50%;
+  /* [NEW] 화면 가운데를 기준점으로 삼는다. */
+  left: 50%;
+  /* [NEW] 요소의 중앙이 화면의 중앙과 겹치게 이동한다. */
+  transform: translate(-50%, -50%);
+  /* [NEW] 두 선이 교차할 영역을 정한다. */
+  width: var(--crosshair-size);
+  /* [NEW] 두 선이 교차할 영역을 정한다. */
+  height: var(--crosshair-size);
+  /* [NEW] 시작 안내보다 낮게 두고 캔버스 위에 표시한다. */
+  z-index: 0;
+  /* [NEW] 조준점이 마우스 클릭을 가로채지 않게 한다. */
+  pointer-events: none;
+}
+
+/* [NEW] 가로선과 세로선을 겹쳐 '+' 모양을 만든다. */
+#crosshair::before,
+#crosshair::after {
+  /* [NEW] 두 선을 조준점 영역 안에서 중앙 정렬한다. */
+  position: absolute;
+  /* [NEW] 조준점의 가운데에 선을 둔다. */
+  top: 50%;
+  /* [NEW] 조준점의 가운데에 선을 둔다. */
+  left: 50%;
+  /* [NEW] 선의 중심을 교차점에 맞춘다. */
+  transform: translate(-50%, -50%);
+  /* [NEW] 하늘과 지형 위에서 모두 읽히도록 색과 그림자를 적용한다. */
+  background-color: var(--crosshair-color);
+  /* [NEW] 어두운 테두리 효과로 밝은 배경과 구분한다. */
+  box-shadow: 0 0 2px var(--crosshair-shadow);
+  /* [NEW] 가상 요소를 실제 선으로 표시한다. */
+  content: "";
+}
+
+/* [NEW] 세로 막대가 조준점의 중심을 지나도록 만든다. */
+#crosshair::before {
+  /* [NEW] 세로선의 폭을 가늘게 유지한다. */
+  width: var(--crosshair-thickness);
+  /* [NEW] 세로선의 길이를 조준점 크기에 맞춘다. */
+  height: var(--crosshair-size);
+}
+
+/* [NEW] 가로 막대가 조준점의 중심을 지나도록 만든다. */
+#crosshair::after {
+  /* [NEW] 가로선의 길이를 조준점 크기에 맞춘다. */
+  width: var(--crosshair-size);
+  /* [NEW] 가로선의 두께를 가늘게 유지한다. */
+  height: var(--crosshair-thickness);
+}
+
+/* [NEW] id 선택자도 함께 써서 기존 id 규칙보다 우선 숨긴다. */
+#crosshair.is-hidden {
+  /* [NEW] 시작 전에는 조준점과 레이아웃을 완전히 숨긴다. */
+  display: none;
 }
 
 /* 시작 안내가 게임 화면 전체를 덮도록 고정 배치한다. */
