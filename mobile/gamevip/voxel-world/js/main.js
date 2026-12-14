@@ -1,6 +1,6 @@
 /**
  * main.js
- * 역할: 프로그램의 시작점. 화면 준비, 노이즈 지형 생성, 블록 설치·파괴, 마우스 시야 회전, 메인 루프를 담당한다.
+ * [NEW] 역할: 프로그램의 시작점. 화면 준비, 노이즈 지형 생성, 블록 설치·파괴, 플레이어 물리, 메인 루프를 담당한다.
  * 사용처: index.html 에서 <script src="js/main.js"> 로 불러온다.
  * 의존: Three.js(r128)가 이 파일보다 먼저 불러와져 있어야 한다 (THREE 변수 사용).
  */
@@ -27,26 +27,40 @@ const CONFIG = {
   EYE_HEIGHT: 1.6,            // 땅에서 눈(카메라)까지 높이 (블록 단위)
   MOUSE_SENSITIVITY: 0.002,   // 마우스 1픽셀당 회전량(라디안). 크면 시야가 빨리 돈다
   MAX_PITCH_RAD: Math.PI / 2 - 0.01, // 위아래 회전 한계. 90도에 닿으면 화면이 뒤집히므로 살짝 못 미치게
-  REACH_DISTANCE: 5,          // [NEW] 블록을 조준해서 부수거나 놓을 수 있는 최대 거리(블록 단위)
-  PLACED_BLOCK_TYPE: 'grass', // [NEW] 우클릭으로 놓는 블록 종류. Part 7(인벤토리)에서 선택 가능해진다
-  MOUSE_BUTTON_BREAK: 0,      // [NEW] 블록을 부수는 마우스 버튼 번호 (0 = 왼쪽)
-  MOUSE_BUTTON_PLACE: 2,      // [NEW] 블록을 놓는 마우스 버튼 번호 (2 = 오른쪽)
+  PLAYER_SPEED: 5,            // 플레이어가 초당 이동하는 블록 수
+  MAX_FRAME_SECONDS: 0.05,    // 끊김으로 이동 거리가 커지지 않도록 한 프레임의 최대 시간
+  GRAVITY: 20,                // [NEW] 낙하를 만들고 점프를 멈추게 하는 초당 중력 가속도
+  JUMP_POWER: 8,               // [NEW] 중력 20에서 약 1.6블록 높이까지 오르도록 맞춘 초기 속도
+  PLAYER_HALF_WIDTH: 0.3,      // [NEW] 한 블록보다 좁은 충돌 폭으로 좁은 틈을 지나게 한다
+  PLAYER_HEIGHT: 1.8,          // [NEW] 눈높이보다 약간 높은 머리까지 막아 블록을 통과하지 않게 한다
+  MAX_FALL_SPEED: 15,          // [NEW] 최대 낙하 속도를 제한해 한 프레임에 바닥을 통과하지 않게 한다
+  COLLISION_EPSILON: 0.001,    // [NEW] 경계 오차를 줄여 블록 표면에 정확히 설 수 있게 한다
+  SPAWN_HEIGHT_ABOVE_GROUND: 8, // [NEW] 시작 지점에서 낙하를 볼 수 있도록 지면보다 높게 둔다
+  FALL_RESET_Y: -20,           // [NEW] 이 높이 아래로 떨어지면 플레이어를 시작 위치로 되돌린다
+  REACH_DISTANCE: 5,          // 블록을 조준해서 부수거나 놓을 수 있는 최대 거리(블록 단위)
+  PLACED_BLOCK_TYPE: 'grass', // 우클릭으로 놓는 블록 종류. Part 7(인벤토리)에서 선택 가능해진다
+  MOUSE_BUTTON_BREAK: 0,      // 블록을 부수는 마우스 버튼 번호 (0 = 왼쪽)
+  MOUSE_BUTTON_PLACE: 2,      // 블록을 놓는 마우스 버튼 번호 (2 = 오른쪽)
 };
 
 // ===== 2. 화면 요소 찾기 =====
 // 이름은 index.html 의 id 와 철자가 같아야 한다 (다르면 null 오류)
 const gameCanvas = document.getElementById('game-canvas');
 const startScreen = document.getElementById('start-screen');
-const crosshair = document.getElementById('crosshair'); // [NEW] 화면 가운데 조준점
+const crosshair = document.getElementById('crosshair'); // 화면 가운데 조준점
 
 // ===== 3. 상태 =====
 // 바뀌는 값은 state 한곳에 모은다
 const state = {
   yawRad: 0,   // 좌우 회전 각도(라디안)
   pitchRad: 0, // 위아래 회전 각도(라디안)
-  terrainBlocks: new Map(),  // [NEW] 지금 존재하는 모든 블록. 키 "x,y,z" → 블록 종류
-  terrainMesh: null,         // [NEW] 화면에 그려지는 InstancedMesh (블록이 바뀌면 새로 만든다)
-  exposedPositions: [],      // [NEW] terrainMesh 의 n번째 칸이 어느 블록인지 알려 주는 좌표 목록
+  pressedKeys: new Set(), // 현재 누르고 있는 키의 event.code
+  previousFrameTimeMs: null, // 프레임 간격을 계산하기 위한 이전 시각
+  velocityY: 0, // [NEW] 중력과 점프에 사용하는 세로 속도
+  isOnGround: false, // [NEW] 바닥에 닿아 다음 점프가 가능한지 나타낸다
+  terrainBlocks: new Map(),  // 지금 존재하는 모든 블록. 키 "x,y,z" → 블록 종류
+  terrainMesh: null,         // 화면에 그려지는 InstancedMesh (블록이 바뀌면 새로 만든다)
+  exposedPositions: [],      // terrainMesh 의 n번째 칸이 어느 블록인지 알려 주는 좌표 목록
 };
 
 // ===== 4. Three.js 기본 준비 =====
@@ -177,7 +191,7 @@ const getNoise = createSimplexNoise2D(CONFIG.NOISE_SEED);
 // 좌표 약속: 블록 (x, y, z) 의 "중심"이 정수 좌표이고, 한 변 길이는 1이다.
 // 그래서 블록 윗면의 높이는 y + 0.5 이다.
 
-// [NEW] 모든 블록이 같은 모양·재질을 쓰므로 한 번만 만들어 둔다 (mesh 를 새로 만들 때마다 다시 만들지 않는다)
+// 모든 블록이 같은 모양·재질을 쓰므로 한 번만 만들어 둔다 (mesh 를 새로 만들 때마다 다시 만들지 않는다)
 const blockGeometry = new THREE.BoxGeometry(1, 1, 1);
 const blockMaterial = new THREE.MeshLambertMaterial();
 
@@ -262,7 +276,7 @@ function isBlockExposed(blocks, x, y, z) {
  * @param {Map<string, string>} blocks - 지형 블록들
  */
 function buildTerrainMesh(blocks) {
-  // [NEW] 0) 이전에 만든 mesh 가 있으면 먼저 치운다. 안 치우면 겹쳐 그려지고 메모리도 샌다
+  // 0) 이전에 만든 mesh 가 있으면 먼저 치운다. 안 치우면 겹쳐 그려지고 메모리도 샌다
   removeTerrainMesh();
 
   // 1) 드러난 블록의 좌표만 모은다
@@ -292,7 +306,7 @@ function buildTerrainMesh(blocks) {
   });
   scene.add(terrainMesh);
 
-  // [NEW] 4) 나중에 "조준한 칸이 어느 블록인지" 알아낼 수 있도록 기억해 둔다
+  // 4) 나중에 "조준한 칸이 어느 블록인지" 알아낼 수 있도록 기억해 둔다
   state.terrainMesh = terrainMesh;
   state.exposedPositions = exposedPositions;
 }
@@ -323,21 +337,90 @@ function createLights() {
 }
 
 /**
- * 카메라를 지형 가운데(0, 0) 위, 땅 위 눈높이에 놓는다.
- * 아직 중력이 없으므로(Part 4) 땅속에 들어가지 않게 높이를 직접 맞춘다.
+ * [NEW] 카메라를 지형 가운데(0, 0) 위, 지면보다 높게 놓아 중력으로 떨어지게 한다.
  */
 function placeCameraOnTerrain() {
   const topBlockY = getTerrainHeight(0, 0) - 1;
   // 맨 위 블록의 윗면 = 중심 y + 0.5. 거기에 눈높이를 더한다
-  camera.position.set(0, topBlockY + 0.5 + CONFIG.EYE_HEIGHT, 0);
+  // [NEW] 시작 높이를 더해 게임을 시작할 때 낙하가 보이게 한다
+  camera.position.set(0, topBlockY + 0.5 + CONFIG.EYE_HEIGHT + CONFIG.SPAWN_HEIGHT_ABOVE_GROUND, 0);
+}
+
+/**
+ * [NEW] 플레이어를 공통 시작 위치로 되돌리고 세로 운동을 초기화한다.
+ */
+function resetPlayerPosition() {
+  // [NEW] 재시작과 낙하 초기화가 같은 위치 계산을 사용하게 한다
+  placeCameraOnTerrain();
+  // [NEW] 이전 낙하 속도와 접지 상태가 새 위치에 영향을 주지 않게 한다
+  state.velocityY = 0;
+  state.isOnGround = false;
+}
+
+/**
+ * [NEW] 실수 좌표가 속한 블록 칸에 단단한 블록이 있는지 확인한다.
+ */
+function isSolidBlockAt(x, y, z) {
+  // [NEW] 블록 중심이 정수 좌표이므로 가장 가까운 칸을 Map 에서 찾는다
+  return state.terrainBlocks.has(getBlockKey(Math.round(x), Math.round(y), Math.round(z)));
+}
+
+/**
+ * [NEW] 플레이어의 충돌 상자와 겹치는 단단한 블록이 있는지 확인한다.
+ */
+function doesPlayerBoxCollide(centerX, feetY, centerZ) {
+  // [NEW] 경계에서 미세하게 겹치는 오차를 줄여 정확히 선 상태를 허용한다
+  const minX = centerX - CONFIG.PLAYER_HALF_WIDTH + CONFIG.COLLISION_EPSILON;
+  const maxX = centerX + CONFIG.PLAYER_HALF_WIDTH - CONFIG.COLLISION_EPSILON;
+  const minY = feetY + CONFIG.COLLISION_EPSILON;
+  const maxY = feetY + CONFIG.PLAYER_HEIGHT - CONFIG.COLLISION_EPSILON;
+  const minZ = centerZ - CONFIG.PLAYER_HALF_WIDTH + CONFIG.COLLISION_EPSILON;
+  const maxZ = centerZ + CONFIG.PLAYER_HALF_WIDTH - CONFIG.COLLISION_EPSILON;
+
+  // [NEW] 반올림한 경계 칸을 모두 살펴 어떤 축의 블록도 놓치지 않는다
+  for (let x = Math.round(minX); x <= Math.round(maxX); x++) {
+    for (let y = Math.round(minY); y <= Math.round(maxY); y++) {
+      for (let z = Math.round(minZ); z <= Math.round(maxZ); z++) {
+        // [NEW] 한 칸이라도 블록이면 플레이어 상자와 충돌한 것이다
+        if (isSolidBlockAt(x, y, z)) return true;
+      }
+    }
+  }
+  // [NEW] 검사한 모든 칸이 비어 있으면 이동할 수 있다
+  return false;
+}
+
+/**
+ * [NEW] 낙하 중 충돌한 블록의 윗면에 맞춰 발 높이를 계산한다.
+ */
+function getLandingFeetY(centerX, feetY, centerZ, previousFeetY) {
+  // [NEW] 발이 지나간 수직 구간과 플레이어 폭 안의 블록만 확인한다
+  const minX = centerX - CONFIG.PLAYER_HALF_WIDTH + CONFIG.COLLISION_EPSILON;
+  const maxX = centerX + CONFIG.PLAYER_HALF_WIDTH - CONFIG.COLLISION_EPSILON;
+  const minZ = centerZ - CONFIG.PLAYER_HALF_WIDTH + CONFIG.COLLISION_EPSILON;
+  const maxZ = centerZ + CONFIG.PLAYER_HALF_WIDTH - CONFIG.COLLISION_EPSILON;
+  let landingFeetY = null;
+  // [NEW] 가장 높은 윗면을 골라 발이 블록 속으로 들어가지 않게 한다
+  for (let x = Math.round(minX); x <= Math.round(maxX); x++) {
+    for (let y = Math.round(feetY); y <= Math.round(previousFeetY); y++) {
+      for (let z = Math.round(minZ); z <= Math.round(maxZ); z++) {
+        // [NEW] 낙하 중 실제로 통과한 블록의 윗면만 착지 후보로 삼는다
+        if (isSolidBlockAt(x, y, z) && y + 0.5 >= feetY && y + 0.5 <= previousFeetY) {
+          landingFeetY = landingFeetY === null ? y + 0.5 : Math.max(landingFeetY, y + 0.5);
+        }
+      }
+    }
+  }
+  // [NEW] 충돌한 블록이 있다면 정확한 윗면 높이를 반환한다
+  return landingFeetY;
 }
 
 // ===== 7. 블록 조준·파괴·설치 =====
-// [NEW] 화면 가운데에서 앞으로 보이지 않는 "광선"을 쏘아, 처음 닿는 블록이 무엇인지 알아낸다 (Raycaster)
+// 화면 가운데에서 앞으로 보이지 않는 "광선"을 쏘아, 처음 닿는 블록이 무엇인지 알아낸다 (Raycaster)
 const raycaster = new THREE.Raycaster();
-// [NEW] 광선은 이 거리까지만 나간다. 더 먼 블록은 조준되지 않는다
+// 광선은 이 거리까지만 나간다. 더 먼 블록은 조준되지 않는다
 raycaster.far = CONFIG.REACH_DISTANCE;
-// [NEW] 화면 가운데 좌표. Three.js 에서 화면 중앙은 (0, 0), 모서리는 -1 ~ 1 이다
+// 화면 가운데 좌표. Three.js 에서 화면 중앙은 (0, 0), 모서리는 -1 ~ 1 이다
 const SCREEN_CENTER = new THREE.Vector2(0, 0);
 
 /**
@@ -350,14 +433,14 @@ function findTargetedBlock() {
   // NOTE: 카메라의 위치·방향 행렬은 화면을 그릴 때만 갱신된다. 마우스를 돌린 직후 클릭하면 한 프레임 전 방향으로
   //       광선이 나가므로, 쏘기 직전에 직접 갱신한다
   camera.updateMatrixWorld();
-  // [NEW] 카메라가 보는 방향, 화면 가운데로 광선을 맞춘다
+  // 카메라가 보는 방향, 화면 가운데로 광선을 맞춘다
   raycaster.setFromCamera(SCREEN_CENTER, camera);
-  // [NEW] 광선이 닿은 것들이 가까운 순서로 들어 있다
+  // 광선이 닿은 것들이 가까운 순서로 들어 있다
   const hits = raycaster.intersectObject(state.terrainMesh);
   if (hits.length === 0) return null;
 
   const closestHit = hits[0];
-  // [NEW] instanceId 는 "InstancedMesh 의 몇 번째 칸에 맞았나". 그 칸이 어느 블록인지는 목록에서 찾는다
+  // instanceId 는 "InstancedMesh 의 몇 번째 칸에 맞았나". 그 칸이 어느 블록인지는 목록에서 찾는다
   const position = state.exposedPositions[closestHit.instanceId];
   const faceNormal = closestHit.face.normal;
   return {
@@ -389,19 +472,24 @@ function breakBlock(target) {
 
 /**
  * 해당 칸이 플레이어 몸과 겹치는지 확인한다. 겹치는 곳에 블록을 놓으면 플레이어가 블록 속에 갇힌다.
- * 발 높이 = 카메라 높이 - 눈높이, 머리 높이 = 카메라 높이.
+ * 플레이어 몸은 이동 충돌(doesPlayerBoxCollide)과 같은 상자로 본다: 가로·세로 폭 2 * PLAYER_HALF_WIDTH, 높이 PLAYER_HEIGHT.
+ * 발 높이 = 카메라 높이 - 눈높이.
  *
  * @returns {boolean} 겹치면 true
  */
 function isCellOverlappingPlayer(x, y, z) {
-  // [NEW] 블록 중심이 정수이므로, 카메라가 어느 칸에 있는지는 반올림으로 알 수 있다
-  const isSameColumn = Math.round(camera.position.x) === x && Math.round(camera.position.z) === z;
-  if (!isSameColumn) return false;
+  // [NEW] 칸(중심 x, 한 변 1)과 플레이어 상자가 겹치려면, 중심 사이 거리가 (칸 반폭 0.5 + 플레이어 반폭) 보다 작아야 한다
+  // [NEW] COLLISION_EPSILON 을 빼서, 이동 충돌과 똑같이 "딱 붙어 선 것"은 겹침으로 보지 않는다
+  const reachX = 0.5 + CONFIG.PLAYER_HALF_WIDTH - CONFIG.COLLISION_EPSILON;
+  const reachZ = 0.5 + CONFIG.PLAYER_HALF_WIDTH - CONFIG.COLLISION_EPSILON;
+  const overlapsX = Math.abs(camera.position.x - x) < reachX;
+  const overlapsZ = Math.abs(camera.position.z - z) < reachZ;
+  if (!overlapsX || !overlapsZ) return false;
 
   const feetY = camera.position.y - CONFIG.EYE_HEIGHT;
-  const headY = camera.position.y;
+  const headY = feetY + CONFIG.PLAYER_HEIGHT;
   // [NEW] 블록이 차지하는 높이 범위(y - 0.5 ~ y + 0.5)가 발~머리 범위와 겹치는가
-  return y + 0.5 > feetY && y - 0.5 < headY;
+  return y + 0.5 > feetY + CONFIG.COLLISION_EPSILON && y - 0.5 < headY - CONFIG.COLLISION_EPSILON;
 }
 
 /**
@@ -410,16 +498,16 @@ function isCellOverlappingPlayer(x, y, z) {
  * @param {{x:number, y:number, z:number, normal:{x:number, y:number, z:number}}} target - 조준 정보
  */
 function placeBlock(target) {
-  // [NEW] 조준한 블록에서 면이 바라보는 방향으로 한 칸 나간 곳이 새 블록 자리다
+  // 조준한 블록에서 면이 바라보는 방향으로 한 칸 나간 곳이 새 블록 자리다
   const newX = target.x + target.normal.x;
   const newY = target.y + target.normal.y;
   const newZ = target.z + target.normal.z;
 
-  // [NEW] 땅 아래로는 놓지 않는다
+  // 땅 아래로는 놓지 않는다
   if (newY < 0) return;
-  // [NEW] 이미 블록이 있는 칸이면 놓지 않는다 (조준이 항상 바깥 칸을 가리키므로 보통은 비어 있다)
+  // 이미 블록이 있는 칸이면 놓지 않는다 (조준이 항상 바깥 칸을 가리키므로 보통은 비어 있다)
   if (state.terrainBlocks.has(getBlockKey(newX, newY, newZ))) return;
-  // [NEW] 플레이어가 서 있는 칸이면 놓지 않는다
+  // 플레이어가 서 있는 칸이면 놓지 않는다
   if (isCellOverlappingPlayer(newX, newY, newZ)) return;
 
   state.terrainBlocks.set(getBlockKey(newX, newY, newZ), CONFIG.PLACED_BLOCK_TYPE);
@@ -505,8 +593,10 @@ function handlePointerLockChange() {
   const isLocked = document.pointerLockElement === gameCanvas;
   // toggle 의 두 번째 값이 true 면 클래스를 붙이고 false 면 뗀다
   startScreen.classList.toggle('is-hidden', isLocked);
-  // [NEW] 조준점은 반대로, 게임 중에만 보인다
+  // 조준점은 반대로, 게임 중에만 보인다
   crosshair.classList.toggle('is-hidden', !isLocked);
+  // 락이 풀리면 키 입력을 비워 Esc 이후에도 이동 키가 눌린 채 남지 않게 한다
+  if (!isLocked) state.pressedKeys.clear();
 }
 
 /**
@@ -516,7 +606,148 @@ function handlePointerLockError() {
   console.warn('포인터 락 오류: 브라우저가 마우스 고정을 거부했습니다.');
 }
 
-// ===== 9. 창 크기 바뀔 때 =====
+// [NEW] ===== 9. 키보드 입력과 플레이어 물리 =====
+// 키 상태를 기록하고, 매 프레임 그 상태로 이동과 물리를 계산한다.
+/**
+ * [NEW] 포인터 락 중에 누른 키를 저장해 다음 프레임의 플레이어 이동에 사용한다.
+ *
+ * @param {KeyboardEvent} event - 브라우저가 전달한 키 입력 정보
+ */
+function handleKeyDown(event) {
+  // [NEW] 포인터 락 중에만 게임 조작 키를 받아들인다
+  if (document.pointerLockElement !== gameCanvas) return;
+  // [NEW] event.code 는 키보드 배열과 관계없이 물리 키를 식별한다
+  state.pressedKeys.add(event.code);
+  // [NEW] 스페이스바가 페이지를 스크롤하지 않게 막는다
+  if (event.code === 'Space') event.preventDefault();
+}
+
+/**
+ * 키를 놓았을 때 저장한 입력 상태를 해제한다.
+ *
+ * @param {KeyboardEvent} event - 브라우저가 전달한 키 입력 정보
+ */
+function handleKeyUp(event) {
+  // 해제된 키만 지워 다른 누른 키의 상태는 유지한다
+  state.pressedKeys.delete(event.code);
+}
+
+/**
+ * 창이 포커스를 잃으면 모든 키 상태를 비워 키가 고착되지 않게 한다.
+ */
+function handleWindowBlur() {
+  // blur 중에는 keyup 이벤트가 오지 않을 수 있으므로 전체를 초기화한다
+  state.pressedKeys.clear();
+}
+
+/**
+ * [NEW] 잠긴 동안의 수평 이동 방향과 점프 입력을 계산한다.
+ *
+ * @returns {{moveX:number, moveZ:number, isJumpPressed:boolean}} 정규화된 입력 방향과 점프 상태
+ */
+function getPlayerMovementInput() {
+  // [NEW] 포인터 락이 없으면 WASD와 점프 입력을 모두 무시한다
+  if (document.pointerLockElement !== gameCanvas) {
+    return { moveX: 0, moveZ: 0, isJumpPressed: false };
+  }
+  // [NEW] 앞뒤와 좌우 입력을 각각 -1, 0, 1 로 나타낸다
+  const forwardInput = Number(state.pressedKeys.has('KeyW')) - Number(state.pressedKeys.has('KeyS'));
+  const strafeInput = Number(state.pressedKeys.has('KeyD')) - Number(state.pressedKeys.has('KeyA'));
+
+  // [NEW] yaw 만 사용해 수평면의 전방·우측 방향을 구한다 (pitch 는 이동에 반영하지 않는다)
+  const forwardX = -Math.sin(state.yawRad);
+  const forwardZ = -Math.cos(state.yawRad);
+  const rightX = Math.cos(state.yawRad);
+  const rightZ = -Math.sin(state.yawRad);
+
+  // [NEW] 두 입력 방향을 합쳐 대각선 이동 벡터를 만든다
+  let moveX = forwardX * forwardInput + rightX * strafeInput;
+  let moveZ = forwardZ * forwardInput + rightZ * strafeInput;
+  // [NEW] 대각선도 같은 속도가 되도록 길이 1 로 맞춘다
+  const moveLength = Math.hypot(moveX, moveZ);
+  if (moveLength > 0) {
+    // [NEW] 1 보다 긴 벡터만 줄여 한 방향 이동 속도는 그대로 둔다
+    moveX /= moveLength;
+    moveZ /= moveLength;
+  }
+
+  // [NEW] 점프 입력도 포인터 락이 있을 때만 읽는다
+  const isJumpPressed = state.pressedKeys.has('Space');
+  // [NEW] 두 수평 축을 따로 처리할 수 있도록 입력 값을 돌려준다
+  return { moveX, moveZ, isJumpPressed };
+}
+
+/**
+ * [NEW] 한 축만 이동해 충돌하면 그 축의 이동만 되돌린다.
+ */
+function movePlayerAlongAxis(axis, movement, feetY) {
+  // [NEW] 입력이 없는 축은 건드리지 않아 불필요한 충돌 검사를 피한다
+  if (movement === 0) return;
+  // [NEW] 현재 축 위치를 저장해 충돌 시 해당 축만 되돌린다
+  const previousPosition = camera.position[axis];
+  // [NEW] 한 축만 이동하므로 다른 축 방향으로 벽을 따라 미끄러질 수 있다
+  camera.position[axis] += movement;
+  // [NEW] 몸 상자가 블록과 겹치면 방금 이동한 축만 원래대로 복구한다
+  if (doesPlayerBoxCollide(camera.position.x, feetY, camera.position.z)) {
+    camera.position[axis] = previousPosition;
+  }
+}
+
+/**
+ * [NEW] 중력과 점프를 적용하고 수직 충돌을 처리한다.
+ */
+function updatePlayerVertical(dtSeconds, isJumpPressed) {
+  // [NEW] 점프는 포인터 락 중 지면에 있을 때만 시작한다
+  if (isJumpPressed && state.isOnGround) state.velocityY = CONFIG.JUMP_POWER;
+  // [NEW] 중력은 포인터 락 여부와 관계없이 항상 적용한다
+  state.velocityY -= CONFIG.GRAVITY * dtSeconds;
+  // [NEW] 최대 낙하 속도를 제한해 한 프레임에 바닥을 통과하지 않게 한다
+  state.velocityY = Math.max(state.velocityY, -CONFIG.MAX_FALL_SPEED);
+
+  // [NEW] 카메라 높이에서 눈높이를 빼 발 위치를 구한다
+  const previousFeetY = camera.position.y - CONFIG.EYE_HEIGHT;
+  // [NEW] 세로 속도와 프레임 시간을 곱해 다음 위치를 시험한다
+  const nextFeetY = previousFeetY + state.velocityY * dtSeconds;
+  // [NEW] 다음 위치에서 충돌하지 않으면 계산한 발 높이를 적용한다
+  if (!doesPlayerBoxCollide(camera.position.x, nextFeetY, camera.position.z)) {
+    camera.position.y = nextFeetY + CONFIG.EYE_HEIGHT;
+    state.isOnGround = false;
+    return;
+  }
+
+  // [NEW] 충돌했으므로 수직 이동은 취소하고 방향에 따라 착지나 머리 충돌을 처리한다
+  if (state.velocityY < 0) {
+    // [NEW] 낙하 중이면 블록 윗면에 발을 정확히 맞춘다
+    const landingFeetY = getLandingFeetY(camera.position.x, nextFeetY, camera.position.z, previousFeetY);
+    if (landingFeetY !== null) camera.position.y = landingFeetY + CONFIG.EYE_HEIGHT;
+    state.isOnGround = true;
+  } else {
+    // [NEW] 상승 중 머리가 블록에 닿으면 위쪽 이동을 멈춘다
+    state.isOnGround = false;
+  }
+  // [NEW] 착지와 머리 충돌 모두 다음 프레임의 세로 속도를 초기화한다
+  state.velocityY = 0;
+}
+
+/**
+ * [NEW] 수평 이동과 세로 물리를 한 프레임만큼 갱신한다.
+ */
+function updatePlayer(dtSeconds) {
+  // [NEW] 입력은 락 상태에 따라 0 또는 현재 키 방향이 된다
+  const movementInput = getPlayerMovementInput();
+  // [NEW] 매 프레임 현재 발 높이를 계산해 수평 충돌 상자에 사용한다
+  const feetY = camera.position.y - CONFIG.EYE_HEIGHT;
+  // [NEW] X축부터 검사해 충돌하면 X만 되돌린다
+  movePlayerAlongAxis('x', movementInput.moveX * CONFIG.PLAYER_SPEED * dtSeconds, feetY);
+  // [NEW] Z축을 별도로 검사해 벽을 따라 이동할 수 있게 한다
+  movePlayerAlongAxis('z', movementInput.moveZ * CONFIG.PLAYER_SPEED * dtSeconds, feetY);
+  // [NEW] 중력과 점프는 입력 잠금과 관계없이 매 프레임 적용한다
+  updatePlayerVertical(dtSeconds, movementInput.isJumpPressed);
+  // [NEW] 세계 아래로 떨어지면 공통 시작 위치로 되돌린다
+  if (camera.position.y - CONFIG.EYE_HEIGHT < CONFIG.FALL_RESET_Y) resetPlayerPosition();
+}
+
+// ===== 10. 창 크기 바뀔 때 =====
 /**
  * 창 크기에 맞춰 카메라 비율과 그림 크기를 다시 맞춘다.
  */
@@ -527,24 +758,35 @@ function handleResize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
-// ===== 10. 메인 루프 (입력 → 갱신 → 그리기) =====
+// ===== 11. 메인 루프 (입력 → 갱신 → 그리기) =====
 /**
  * 매 프레임 실행되는 게임 루프.
- * Part 1 은 시야 회전이 마우스 이벤트에서 바로 처리되므로 그리기만 한다.
+ * [NEW] 입력 상태를 갱신하고 플레이어 물리를 적용한 뒤 화면을 그린다.
  */
 function runGameLoop() {
   // 브라우저에게 다음 프레임에 이 함수를 다시 불러 달라고 예약한다
   requestAnimationFrame(runGameLoop);
+  // performance.now() 의 단조 시각으로 프레임 사이의 시간을 잰다
+  const currentFrameTimeMs = performance.now();
+  // 첫 프레임은 0 초로 시작하고 이후에는 밀리초를 초로 바꾼다
+  const rawDeltaSeconds =
+    state.previousFrameTimeMs === null ? 0 : (currentFrameTimeMs - state.previousFrameTimeMs) / 1000;
+  // 다음 프레임에서 사용할 기준 시각을 저장한다
+  state.previousFrameTimeMs = currentFrameTimeMs;
+  // 긴 멈춤 뒤 순간이동하지 않도록 프레임 시간을 제한한다
+  const dtSeconds = Math.min(rawDeltaSeconds, CONFIG.MAX_FRAME_SECONDS);
+  // [NEW] WASD와 수직 물리를 적용한 뒤 그리기 단계로 넘어간다
+  updatePlayer(dtSeconds);
   renderer.render(scene, camera);
 }
 
-// ===== 11. 시작 =====
+// ===== 12. 시작 =====
 /**
  * 게임을 처음 준비하고 이벤트를 연결한 뒤 루프를 시작한다.
  */
 function initGame() {
   // 지형 생성: 데이터(Map)를 먼저 만들고, 그 데이터로 화면용 물체를 만든다
-  // [NEW] 블록 데이터는 이제 state 에 둔다. 부수고 놓을 때마다 이 Map 이 바뀐다
+  // 블록 데이터는 state 에 둔다. 부수고 놓을 때마다 이 Map 이 바뀐다
   state.terrainBlocks = createTerrainBlocks();
   buildTerrainMesh(state.terrainBlocks);
   createLights();
@@ -554,12 +796,17 @@ function initGame() {
   // 안내 화면을 클릭하면 시작 (안내 화면이 캔버스를 덮고 있으므로 여기에 연결)
   startScreen.addEventListener('click', handleStartClick);
   document.addEventListener('mousemove', handleMouseMove);
-  // [NEW] 블록 부수기·놓기, 그리고 우클릭 메뉴 막기
+  // 키 입력은 이벤트에서 기록하고 매 프레임 이동에 반영한다
+  document.addEventListener('keydown', handleKeyDown);
+  document.addEventListener('keyup', handleKeyUp);
+  // 블록 부수기·놓기, 그리고 우클릭 메뉴 막기
   document.addEventListener('mousedown', handleMouseDown);
   document.addEventListener('contextmenu', handleContextMenu);
   document.addEventListener('pointerlockchange', handlePointerLockChange);
   document.addEventListener('pointerlockerror', handlePointerLockError);
   window.addEventListener('resize', handleResize);
+  // 창 밖으로 포커스가 빠질 때 키가 고착되지 않게 초기화한다
+  window.addEventListener('blur', handleWindowBlur);
 
   runGameLoop();
 }
