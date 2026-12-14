@@ -1,6 +1,8 @@
 package com.example.menu_test1
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
@@ -34,6 +36,7 @@ class	MainActivity	:	AppCompatActivity(),		View.OnClickListener	{
     var	operator	=	"+"
     var	question	=	0
     var	select:Int	=	0
+    private val handler = Handler(Looper.getMainLooper())
     override	fun	onCreate(savedInstanceState:	Bundle?)	{
         super.onCreate(savedInstanceState)
         //enableEdgeToEdge()										//삭제
@@ -43,11 +46,19 @@ class	MainActivity	:	AppCompatActivity(),		View.OnClickListener	{
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
+        //리셋 버튼: 같은 문제를 다시 풀 수 있도록 선택지 잠금 해제
+        findViewById<View>(R.id.buttonReset).setOnClickListener {
+            btnObjChoice.forEach { it?.isEnabled = true }
+            it.visibility = View.GONE
+        }
         Calulate("+")																	//초기	계산	시작	(기본	연산자	'+')
     }
 
     fun	Calulate(operator: String)
     {
+        handler.removeCallbacksAndMessages(null)	//메뉴로 문제를 바꿀 때 대기 중인 자동 전환 취소
+        this.operator = operator
+        findViewById<View>(R.id.buttonReset).visibility = View.GONE
         var	partA	=	(Math.random()	*	9).roundToInt()
         var	partB	=	(Math.random()	*	9).roundToInt()
         ivObjOp	=	findViewById(R.id.imageViewOp)
@@ -110,6 +121,7 @@ class	MainActivity	:	AppCompatActivity(),		View.OnClickListener	{
         btnObjChoice[index]?.setOnClickListener(this)
         btnObjChoice[index2]?.setOnClickListener(this)
         btnObjChoice[index3]?.setOnClickListener(this)
+        btnObjChoice.forEach { it?.isEnabled = true }
         //버튼	이미지	설정
         btnObjChoice[index]?.setBackgroundResource(btnNumber[partB])
         btnObjChoice[index2]?.setBackgroundResource(btnNumber[wrongAnswer1])
@@ -129,6 +141,12 @@ class	MainActivity	:	AppCompatActivity(),		View.OnClickListener	{
                 Toast.makeText(applicationContext,	"맞았습니다",	Toast.LENGTH_SHORT).show()
             else	Toast.makeText(applicationContext,	"틀렸습니다",	Toast.LENGTH_SHORT).show()
         }
+        //선택지 잠금. 정답이면 잠시 후 같은 연산자의 새 문제, 오답이면 리셋 버튼 표시(누르면 다시 선택)
+        btnObjChoice.forEach { it?.isEnabled = false }
+        if (view.id == buttonChoice[select])
+            handler.postDelayed({ Calulate(operator) }, 1000)
+        else
+            findViewById<View>(R.id.buttonReset).visibility = View.VISIBLE
     }
     //메뉴	생성
     override	fun	onCreateOptionsMenu(menu:	Menu?):	Boolean	{
