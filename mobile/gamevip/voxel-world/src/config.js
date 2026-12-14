@@ -1,0 +1,44 @@
+/**
+ * config.js
+ * 역할: 게임 설정 상수를 한곳에 모은다. 값은 여기서만 바꾼다.
+ * 사용처: 다른 모든 모듈이 import 한다.
+ * 의존: 없음
+ */
+
+// ===== 설정 (값은 여기서만 바꾼다) =====
+// 숫자를 코드 곳곳에 적지 않고 이름을 붙여 한곳에 모은다
+export const CONFIG = {
+  SKY_COLOR: 0x87ceeb,        // 하늘색 (밝은 파랑)
+  TERRAIN_SIZE: 64,           // 지형 한 변의 블록 수. 클수록 넓지만 느려짐
+  MAX_TERRAIN_HEIGHT: 24,     // 지형 최대 높이(블록 수). 가장 높은 산꼭대기
+  NOISE_SEED: 1234,           // 같은 숫자면 항상 같은 지형이 나온다. 바꾸면 다른 지형
+  NOISE_SCALE: 0.04,          // 작을수록 완만하고 넓은 언덕, 클수록 잘고 가파른 지형
+  NOISE_DETAIL_SCALE: 0.1,    // 큰 언덕 위에 얹는 작은 울퉁불퉁함의 크기
+  NOISE_DETAIL_WEIGHT: 0.3,   // 작은 울퉁불퉁함의 비중 (0이면 매끈, 1이면 큰 언덕과 같은 세기)
+  BLOCK_LIGHTNESS_LOW: 0.25,  // 가장 낮은 블록의 밝기 (0~1). 높이 차이가 눈에 보이게 하려는 값
+  BLOCK_LIGHTNESS_HIGH: 0.5,  // 가장 높은 블록의 밝기 (0~1)
+  BLOCK_HUE: 0.33,            // 블록 색조 (0.33 = 초록)
+  BLOCK_SATURATION: 0.5,      // 블록 채도 (0~1)
+  AMBIENT_LIGHT_INTENSITY: 0.6, // 모든 면을 고르게 비추는 빛의 세기
+  SUN_LIGHT_INTENSITY: 0.8,   // 한 방향에서 오는 햇빛의 세기. 면마다 밝기가 달라 입체감이 생긴다
+  CAMERA_FOV_DEG: 75,         // 시야각(도). 클수록 넓게 보임
+  CAMERA_NEAR: 0.1,           // 이보다 가까운 것은 그리지 않음
+  CAMERA_FAR: 500,            // 이보다 먼 것은 그리지 않음 (지형 대각선보다 길게)
+  EYE_HEIGHT: 1.6,            // 땅에서 눈(카메라)까지 높이 (블록 단위)
+  MOUSE_SENSITIVITY: 0.002,   // 마우스 1픽셀당 회전량(라디안). 크면 시야가 빨리 돈다
+  MAX_PITCH_RAD: Math.PI / 2 - 0.01, // 위아래 회전 한계. 90도에 닿으면 화면이 뒤집히므로 살짝 못 미치게
+  PLAYER_SPEED: 5,            // 플레이어가 초당 이동하는 블록 수
+  MAX_FRAME_SECONDS: 0.05,    // 끊김으로 이동 거리가 커지지 않도록 한 프레임의 최대 시간
+  GRAVITY: 20,                // 낙하를 만들고 점프를 멈추게 하는 초당 중력 가속도
+  JUMP_POWER: 8,               // 중력 20에서 약 1.6블록 높이까지 오르도록 맞춘 초기 속도
+  PLAYER_HALF_WIDTH: 0.3,      // 한 블록보다 좁은 충돌 폭으로 좁은 틈을 지나게 한다
+  PLAYER_HEIGHT: 1.8,          // 눈높이보다 약간 높은 머리까지 막아 블록을 통과하지 않게 한다
+  MAX_FALL_SPEED: 15,          // 최대 낙하 속도를 제한해 한 프레임에 바닥을 통과하지 않게 한다
+  COLLISION_EPSILON: 0.001,    // 경계 오차를 줄여 블록 표면에 정확히 설 수 있게 한다
+  SPAWN_HEIGHT_ABOVE_GROUND: 8, // 시작 지점에서 낙하를 볼 수 있도록 지면보다 높게 둔다
+  FALL_RESET_Y: -20,           // 이 높이 아래로 떨어지면 플레이어를 시작 위치로 되돌린다
+  REACH_DISTANCE: 5,          // 블록을 조준해서 부수거나 놓을 수 있는 최대 거리(블록 단위)
+  PLACED_BLOCK_TYPE: 'grass', // 우클릭으로 놓는 블록 종류. Part 7(인벤토리)에서 선택 가능해진다
+  MOUSE_BUTTON_BREAK: 0,      // 블록을 부수는 마우스 버튼 번호 (0 = 왼쪽)
+  MOUSE_BUTTON_PLACE: 2,      // 블록을 놓는 마우스 버튼 번호 (2 = 오른쪽)
+};

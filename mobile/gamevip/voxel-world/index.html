@@ -16,18 +16,18 @@
   <body>
     <!-- Three.js가 그린 3D 화면을 표시할 캔버스다. -->
     <canvas id="game-canvas"></canvas>
-    <!-- [NEW] 화면 중앙의 조준점이다. 게임이 시작되기 전에는 보이지 않도록 숨김 상태(is-hidden)로 둔다. -->
+    <!-- 화면 중앙의 조준점이다. 게임이 시작되기 전에는 보이지 않도록 숨김 상태(is-hidden)로 둔다. -->
     <div id="crosshair" class="is-hidden"></div>
     <!-- 게임 시작 전 조작법을 안내하고 화면 클릭을 유도한다. -->
     <div id="start-screen">
       <!-- 짧은 시작 문구로 클릭할 수 있음을 알린다. -->
       <p>Click to start</p>
-      <!-- [NEW] 이동과 시야 조작, 일시정지 방법을 함께 안내한다. -->
+      <!-- 이동과 시야 조작, 일시정지 방법을 함께 안내한다. -->
       <p>WASD to move, mouse to look around, Esc to pause</p>
     </div>
     <!-- Three.js를 먼저 불러와 main.js에서 THREE를 사용할 수 있게 한다. -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <!-- 게임 로직 파일이다. THREE를 쓰므로 반드시 위의 Three.js 뒤에 불러온다. -->
-    <script src="js/main.js"></script>
+    <!-- 게임 시작 파일이다. 나머지 모듈은 import 로 불러온다. THREE를 쓰므로 위의 Three.js 뒤에 둔다. -->
+    <script type="module" src="src/main.js"></script>
   </body>
 </html>
