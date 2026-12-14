@@ -43,3 +43,7 @@ Trạng thái (14/12): Copilot, Agent A, Agent B đã xong và đã ghép vào `
 - Part 8 sẽ không đẩy lên PR #14 trừ khi người dùng yêu cầu push; `feat/voxel-part8` chỉ có trên máy.
 - Sự cố đã xử lý: commit Part 7 đầu tiên (`b8737c2`, chưa push) từng chứa cả `bus.js` (có khóa API thật) do IDE stage sẵn; đã `reset --soft`, bỏ stage mọi file ngoài `voxel-world/` rồi commit lại (`06bb29e`). Các commit Part 4–7 đã kiểm tra, không commit nào chứa `bus.js`. Khóa đó vẫn nằm trong lịch sử GitHub từ trước; chưa biết người dùng đã cấp lại chưa. IDE có thể đang tự stage `bus.js`.
 - Việc nhỏ: có thể xóa các thư mục tạm `copilot-part1…8` trong scratchpad; `applyChunkModifiedBlocks` quét toàn bộ `modifiedBlocks` mỗi lần tạo chunk (nếu danh sách lớn nên lập chỉ mục theo chunk); các file `.idea/deviceManager.xml` và `gradle-daemon-jvm.properties` cố ý không commit.
+
+## Trạng thái nhánh (14/12)
+- Đã merge `feat/voxel-part8` vào `main` **ở máy** (merge commit `b2a84cf`, Part 1–8 + 4 file tài liệu + 3 commit cũ của `mobile/profile`). **Chưa push.** `main` local đang chậm hơn `origin/main` 1 commit (#10) — trước khi push cần `git pull` (hoặc merge origin/main) rồi push; PR #14 (`feat/voxel-part7`) sẽ thành thừa nếu push main.
+- Việc tiếp theo: lập kế hoạch Part 9, làm trên nhánh mới `feat/voxel-part9` từ `main`.
