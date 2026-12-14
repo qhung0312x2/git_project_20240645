@@ -45,7 +45,7 @@ export const projects = [
       vi: ['Hai chế độ: dữ liệu mẫu và thời gian thực', 'So sánh giờ xe tới với thời gian đi bộ ra trạm', 'Giao diện sáng/tối'],
       ko: ['샘플 / 실시간 데이터 두 가지 모드', '버스 도착 시간과 정류장까지 도보 시간 비교', '라이트/다크 테마'],
     },
-    links: { repo: `${GITHUB}/git_project_20240645/tree/main/mobile/14rd` },
+    links: { demo: 'https://gyeonggi-bus.vercel.app/', repo: `${GITHUB}/git_project_20240645/tree/main/mobile/14rd` },
   },
   {
     id: 'sboot-bbs',
