@@ -122,16 +122,16 @@ export const projects = [
     links: { repo: GITHUB },
   },
   {
-    id: 'tictactoe-android',
-    title: 'Tic Tac Toe',
-    category: 'mobile',
+    id: 'cinemay',
+    title: 'cineMay',
+    category: 'web',
     hue: 50,
-    tech: ['Android'],
+    tech: ['HTML', 'CSS', 'JavaScript', 'localStorage'],
     summary: {
-      vi: 'Game cờ ca-rô 3×3 trên Android.',
-      ko: 'Android용 3×3 틱택토 게임.',
+      vi: 'Website khám phá, tìm kiếm và xem thử phim.',
+      ko: '영화를 탐색하고 검색하며 미리 볼 수 있는 웹사이트.',
     },
-    links: { repo: GITHUB },
+    links: { demo: 'https://cinemay-xi.vercel.app/phim/', repo: `${GITHUB}/git_project_20240645/tree/main/mobile/11rd` },
   },
   {
     id: 'smart-awning',
