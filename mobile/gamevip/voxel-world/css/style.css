@@ -1,0 +1,249 @@
+/* 반복되는 크기와 색을 이름 있는 값으로 모아 쉽게 조정한다. */
+:root {
+  /* 전체 화면의 가로 크기를 한 곳에서 관리한다. */
+  --screen-width: 100vw;
+  /* 전체 화면의 세로 크기를 한 곳에서 관리한다. */
+  --screen-height: 100vh;
+  /* 화면 가장자리에서 여백 없이 덮기 위한 값이다. */
+  --screen-edge: 0;
+  /* 기본 여백을 없애는 값을 명확한 이름으로 둔다. */
+  --space-none: 0;
+  /* 시작 안내 배경은 화면을 가리되 뒤를 약간 비춘다. */
+  --start-screen-background-color: rgba(0, 0, 0, 0.8);
+  /* 어두운 배경과 대비되도록 글자를 흰색으로 표시한다. */
+  --start-screen-text-color: #ffffff;
+  /* 안내 문구를 읽기 편한 크기로 표시한다. */
+  --instruction-font-size: 1rem;
+  /* [NEW] 조준점의 가로와 세로 크기를 한 곳에서 조절한다. */
+  --crosshair-size: 16px;
+  /* [NEW] 조준점을 이루는 두 선의 두께를 정한다. */
+  --crosshair-thickness: 2px;
+  /* [NEW] 밝은 하늘 위에서도 보이도록 선을 흰색으로 표시한다. */
+  --crosshair-color: #ffffff;
+  /* [NEW] 어두운 그림자로 밝은 배경에서도 선의 윤곽을 살린다. */
+  --crosshair-shadow: rgba(0, 0, 0, 0.9);
+  /* [NEW] 인벤토리 칸 한 변의 크기. 텍스처가 알아볼 만하고 화면을 덜 가리는 크기다. */
+  --inventory-slot-size: 56px;
+  /* [NEW] 칸 사이 간격. 칸이 서로 붙어 하나로 보이지 않게 한다. */
+  --inventory-gap: 8px;
+  /* [NEW] 화면 아래 가장자리에서 띄우는 거리다. */
+  --inventory-bottom: 16px;
+  /* [NEW] 선택되지 않은 칸의 테두리는 눈에 덜 띄는 회색으로 한다. */
+  --inventory-border-color: #888888;
+  /* [NEW] 선택된 칸은 빨간 테두리로 한눈에 구분한다. */
+  --inventory-selected-border-color: #e03030;
+  /* [NEW] 테두리 두께. 선택 여부와 같아야 선택해도 칸 크기가 흔들리지 않는다. */
+  --inventory-border-width: 3px;
+  /* [NEW] 칸 숫자 색. 텍스처 위에서도 읽히도록 흰색에 그림자를 쓴다. */
+  --inventory-number-color: #ffffff;
+}
+
+/* 브라우저마다 다른 기본 여백과 상자 계산 방식을 통일한다. */
+* {
+  /* 지정한 너비와 높이에 테두리·여백이 포함되게 한다. */
+  box-sizing: border-box;
+}
+
+/* 페이지 자체가 스크롤되어 게임 화면이 밀리는 것을 막는다. */
+body {
+  /* 브라우저 기본 바깥 여백을 제거한다. */
+  margin: var(--space-none);
+  /* 게임 화면에서 브라우저 스크롤바를 숨긴다. */
+  overflow: hidden;
+}
+
+/* 캔버스가 화면 전체를 차지하고 아래쪽 공백을 만들지 않게 한다. */
+#game-canvas {
+  /* 캔버스를 인라인 요소가 아닌 블록으로 배치한다. */
+  display: block;
+  /* 캔버스 너비를 브라우저 화면에 맞춘다. */
+  width: var(--screen-width);
+  /* 캔버스 높이를 브라우저 화면에 맞춘다. */
+  height: var(--screen-height);
+}
+
+/* [NEW] 시야 방향을 빠르게 파악하도록 조준점을 뷰포트 가운데 고정한다. */
+#crosshair {
+  /* [NEW] 페이지 내용이 아니라 화면을 기준으로 위치를 고정한다. */
+  position: fixed;
+  /* [NEW] 화면 가운데를 기준점으로 삼는다. */
+  top: 50%;
+  /* [NEW] 화면 가운데를 기준점으로 삼는다. */
+  left: 50%;
+  /* [NEW] 요소의 중앙이 화면의 중앙과 겹치게 이동한다. */
+  transform: translate(-50%, -50%);
+  /* [NEW] 두 선이 교차할 영역을 정한다. */
+  width: var(--crosshair-size);
+  /* [NEW] 두 선이 교차할 영역을 정한다. */
+  height: var(--crosshair-size);
+  /* [NEW] 시작 안내보다 낮게 두고 캔버스 위에 표시한다. */
+  z-index: 0;
+  /* [NEW] 조준점이 마우스 클릭을 가로채지 않게 한다. */
+  pointer-events: none;
+}
+
+/* [NEW] 가로선과 세로선을 겹쳐 '+' 모양을 만든다. */
+#crosshair::before,
+#crosshair::after {
+  /* [NEW] 두 선을 조준점 영역 안에서 중앙 정렬한다. */
+  position: absolute;
+  /* [NEW] 조준점의 가운데에 선을 둔다. */
+  top: 50%;
+  /* [NEW] 조준점의 가운데에 선을 둔다. */
+  left: 50%;
+  /* [NEW] 선의 중심을 교차점에 맞춘다. */
+  transform: translate(-50%, -50%);
+  /* [NEW] 하늘과 지형 위에서 모두 읽히도록 색과 그림자를 적용한다. */
+  background-color: var(--crosshair-color);
+  /* [NEW] 어두운 테두리 효과로 밝은 배경과 구분한다. */
+  box-shadow: 0 0 2px var(--crosshair-shadow);
+  /* [NEW] 가상 요소를 실제 선으로 표시한다. */
+  content: "";
+}
+
+/* [NEW] 세로 막대가 조준점의 중심을 지나도록 만든다. */
+#crosshair::before {
+  /* [NEW] 세로선의 폭을 가늘게 유지한다. */
+  width: var(--crosshair-thickness);
+  /* [NEW] 세로선의 길이를 조준점 크기에 맞춘다. */
+  height: var(--crosshair-size);
+}
+
+/* [NEW] 가로 막대가 조준점의 중심을 지나도록 만든다. */
+#crosshair::after {
+  /* [NEW] 가로선의 길이를 조준점 크기에 맞춘다. */
+  width: var(--crosshair-size);
+  /* [NEW] 가로선의 두께를 가늘게 유지한다. */
+  height: var(--crosshair-thickness);
+}
+
+/* [NEW] id 선택자도 함께 써서 기존 id 규칙보다 우선 숨긴다. */
+#crosshair.is-hidden {
+  /* [NEW] 시작 전에는 조준점과 레이아웃을 완전히 숨긴다. */
+  display: none;
+}
+
+/* [NEW] 선택한 블록 종류를 알려 주는 인벤토리 막대를 화면 아래 가운데에 고정한다. */
+#inventory-bar {
+  /* [NEW] 페이지가 아니라 화면을 기준으로 고정한다. */
+  position: fixed;
+  /* [NEW] 화면 아래에서 조금 띄운다. */
+  bottom: var(--inventory-bottom);
+  /* [NEW] 가로 가운데 기준점을 잡는다. */
+  left: 50%;
+  /* [NEW] 막대 자신의 절반만큼 왼쪽으로 당겨 정확히 가운데에 둔다. */
+  transform: translateX(-50%);
+  /* [NEW] 칸을 가로로 나란히 놓는다. */
+  display: flex;
+  /* [NEW] 칸 사이 간격을 둔다. */
+  gap: var(--inventory-gap);
+  /* [NEW] 조준점과 같은 층(0)이다. 시작 안내는 문서에서 뒤에 있어 위에 그려지고, 시작 전에는 막대가 숨겨진다. */
+  z-index: 0;
+  /* [NEW] 마우스 클릭을 가로채지 않게 한다. */
+  pointer-events: none;
+}
+
+/* [NEW] id 선택자도 함께 써서 위의 display:flex 보다 우선 숨긴다. */
+#inventory-bar.is-hidden {
+  /* [NEW] 시작 전에는 막대를 완전히 숨긴다. */
+  display: none;
+}
+
+/* [NEW] 인벤토리의 한 칸. 블록 텍스처가 배경으로 깔린다. */
+.inventory-slot {
+  /* [NEW] 숫자를 칸 안에서 위치시키기 위한 기준이다. */
+  position: relative;
+  /* [NEW] 정사각형 칸의 가로 크기다. */
+  width: var(--inventory-slot-size);
+  /* [NEW] 정사각형 칸의 세로 크기다. */
+  height: var(--inventory-slot-size);
+  /* [NEW] 평소엔 회색 테두리를 둔다. */
+  border: var(--inventory-border-width) solid var(--inventory-border-color);
+  /* [NEW] 이미지를 칸 전체에 채운다. */
+  background-size: cover;
+  /* [NEW] 16x16 픽셀 그림이 흐려지지 않고 선명하게 커지게 한다. */
+  image-rendering: pixelated;
+}
+
+/* [NEW] 선택된 칸은 테두리 색만 바꿔 크기는 그대로 둔다. */
+.inventory-slot.is-selected {
+  /* [NEW] 빨간 테두리로 현재 선택을 알린다. */
+  border-color: var(--inventory-selected-border-color);
+}
+
+/* [NEW] 칸 번호를 왼쪽 위에 작게 보인다. */
+.inventory-slot-number {
+  /* [NEW] 칸 안쪽 모서리에 둔다. */
+  position: absolute;
+  /* [NEW] 위쪽에서 살짝 띄운다. */
+  top: 2px;
+  /* [NEW] 왼쪽에서 살짝 띄운다. */
+  left: 4px;
+  /* [NEW] 칸을 가리지 않도록 작은 글씨로 쓴다. */
+  font-size: 0.75rem;
+  /* [NEW] 텍스처 위에서 읽히는 색이다. */
+  color: var(--inventory-number-color);
+  /* [NEW] 밝은 텍스처 위에서도 윤곽이 보이게 어두운 그림자를 둔다. */
+  text-shadow: 0 0 2px var(--crosshair-shadow);
+}
+
+/* [NEW] 세계 초기화 같은 짧은 안내를 화면 위쪽 가운데에 띄운다. */
+#game-message {
+  /* [NEW] 페이지가 아니라 화면을 기준으로 고정한다. */
+  position: fixed;
+  /* [NEW] 화면 위에서 조금 띄운다. */
+  top: 10%;
+  /* [NEW] 가로 가운데 기준점을 잡는다. */
+  left: 50%;
+  /* [NEW] 자신의 절반만큼 왼쪽으로 당겨 정확히 가운데에 둔다. */
+  transform: translateX(-50%);
+  /* [NEW] 흰 글씨로 어두운 하늘과 밝은 땅 모두에서 눈에 띄게 한다. */
+  color: #ffffff;
+  /* [NEW] 읽기 편한 크기로 키운다. */
+  font-size: 1.25rem;
+  /* [NEW] 어두운 그림자로 밝은 배경에서도 윤곽을 살린다. */
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.9);
+  /* [NEW] 문구가 마우스 클릭을 가로채지 않게 한다. */
+  pointer-events: none;
+  /* [NEW] 조준점·인벤토리·시작 안내보다 위에 그린다. */
+  z-index: 10;
+}
+
+/* [NEW] id 선택자가 class 를 이기므로 id 와 함께 써서 숨긴다. */
+#game-message.is-hidden {
+  /* [NEW] 안내가 없을 때는 완전히 숨긴다. */
+  display: none;
+}
+
+/* 시작 안내가 게임 화면 전체를 덮도록 고정 배치한다. */
+#start-screen {
+  /* 화면 스크롤과 관계없이 뷰포트를 덮는다. */
+  position: fixed;
+  /* 화면 네 가장자리에 빈틈 없이 붙인다. */
+  inset: var(--screen-edge);
+  /* 안내 문구를 화면 가운데에 정렬한다. */
+  display: flex;
+  /* 여러 안내 줄을 세로 가운데에 모은다. */
+  flex-direction: column;
+  /* 안내 문구를 가로 가운데에 둔다. */
+  align-items: center;
+  /* 안내 문구 묶음을 세로 가운데에 둔다. */
+  justify-content: center;
+  /* 배경을 어둡고 반투명하게 해 뒤의 게임 화면을 비춘다. */
+  background-color: var(--start-screen-background-color);
+  /* 안내 글자 색을 흰색으로 통일한다. */
+  color: var(--start-screen-text-color);
+  /* 문구를 가운데 정렬해 한눈에 읽히게 한다. */
+  text-align: center;
+  /* 화면을 클릭해 시작할 수 있음을 커서로 알린다. */
+  cursor: pointer;
+  /* 안내 문구의 크기를 재사용 가능한 변수로 지정한다. */
+  font-size: var(--instruction-font-size);
+}
+
+/* 게임 시작 후 안내 화면을 숨길 때 사용하는 상태 클래스다. */
+/* NOTE: #start-screen 의 display:flex 가 .is-hidden 보다 우선하므로 id까지 함께 써야 숨겨진다 */
+#start-screen.is-hidden {
+  /* 레이아웃 공간도 남기지 않고 요소를 감춘다. */
+  display: none;
+}

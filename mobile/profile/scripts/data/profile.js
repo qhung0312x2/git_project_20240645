@@ -71,8 +71,8 @@ export const timeline = [
     title: { vi: 'Bắt đầu với full-stack & Android', ko: '풀스택 & Android 시작' },
     org: { vi: 'Tự học & trên lớp', ko: '독학 및 수업' },
     desc: {
-      vi: 'Làm quen Java Spring, Oracle Database và Android Studio; hoàn thành game Tic Tac Toe Android hỗ trợ bàn cờ 3x3, 9x9 và chế độ đấu với máy.',
-      ko: 'Java Spring, Oracle Database, Android Studio를 익히고 3x3·9x9 보드와 AI 대전을 지원하는 Android 틱택토 게임을 완성했습니다.',
+      vi: 'Làm quen Java Spring, Oracle Database và Android Studio; hoàn thành website phim cineMay cho phép khám phá, tìm kiếm và xem thử phim.',
+      ko: 'Java Spring, Oracle Database, Android Studio를 익히고 영화를 탐색·검색하며 미리 볼 수 있는 웹사이트 cineMay를 완성했습니다.',
     },
   },
   {
