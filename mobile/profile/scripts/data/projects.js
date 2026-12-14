@@ -48,16 +48,16 @@ export const projects = [
     links: { demo: 'https://gyeonggi-bus.vercel.app/', repo: `${GITHUB}/git_project_20240645/tree/main/mobile/14rd` },
   },
   {
-    id: 'sboot-bbs',
-    title: 'SBoot-BBS',
+    id: 'travel',
+    title: '여행',
     category: 'web',
     hue: 150,
-    tech: ['Spring Boot', 'MyBatis', 'Oracle'],
+    tech: ['HTML', 'CSS', 'JavaScript', 'Node.js', 'Open API'],
     summary: {
-      vi: 'Bảng tin (BBS) xây dựng bằng Spring Boot: đăng, xem, sửa và xóa bài viết.',
-      ko: 'Spring Boot로 만든 게시판(BBS): 글 작성, 조회, 수정, 삭제.',
+      vi: 'Trang du lịch Gyeonggi-do: xem địa điểm tham quan và nhà hàng du lịch từ Open API công cộng.',
+      ko: '경기도 관광지와 관광식당을 공공 Open API로 보여주는 여행 웹페이지.',
     },
-    links: { repo: GITHUB },
+    links: { demo: 'https://gyeonggi-travel.vercel.app/', repo: `${GITHUB}/git_project_20240645/tree/main/mobile/14rd` },
   },
   {
     id: 'techreview',
