@@ -2,13 +2,15 @@
  * player.js
  * 역할: 플레이어의 키 입력, WASD 이동, 중력, 점프, 블록 충돌, 시작 위치를 담당한다.
  * 사용처: main.js
- * 의존: config.js, game-state.js, scene-setup.js(camera), terrain.js
+ * 의존: config.js, game-state.js, scene-setup.js(camera), terrain.js, chunk-manager.js
  */
 
 import { CONFIG } from './config.js';
 import { state, gameCanvas } from './game-state.js';
 import { camera } from './scene-setup.js';
 import { getBlockKey, getTerrainHeight } from './terrain.js';
+// [NEW] 플레이어가 선 곳의 청크가 만들어졌는지 확인하려고 가져온다
+import { getChunkCoords, getChunkKey } from './chunk-manager.js';
 
 /**
  * 카메라를 지형 가운데(0, 0) 위, 지면보다 높게 놓아 중력으로 떨어지게 한다.
@@ -216,6 +218,9 @@ function updatePlayerVertical(dtSeconds, isJumpPressed) {
  * 수평 이동과 세로 물리를 한 프레임만큼 갱신한다.
  */
 export function updatePlayer(dtSeconds) {
+  // [NEW] 안전장치: 발밑 청크가 아직 없으면 땅이 없는 곳으로 떨어지므로 이번 프레임은 이동·중력을 건너뛴다
+  const { cx, cz } = getChunkCoords(Math.round(camera.position.x), Math.round(camera.position.z));
+  if (!state.chunks.has(getChunkKey(cx, cz))) return;
   // 입력은 락 상태에 따라 0 또는 현재 키 방향이 된다
   const movementInput = getPlayerMovementInput();
   // 매 프레임 현재 발 높이를 계산해 수평 충돌 상자에 사용한다

@@ -2,13 +2,15 @@
  * block-interaction.js
  * 역할: 화면 가운데로 광선을 쏘아 블록을 조준하고, 좌클릭으로 부수고 우클릭으로 놓는다.
  * 사용처: main.js
- * 의존: Three.js 전역 THREE, config.js, game-state.js, scene-setup.js(camera), terrain.js
+ * 의존: Three.js 전역 THREE, config.js, game-state.js, scene-setup.js(camera), terrain.js, chunk-manager.js
  */
 
 import { CONFIG } from './config.js';
 import { state, gameCanvas } from './game-state.js';
 import { camera } from './scene-setup.js';
-import { getBlockKey, buildTerrainMesh } from './terrain.js';
+import { getBlockKey } from './terrain.js';
+// [NEW] 지형 mesh 가 청크마다 하나씩이라, 광선 대상 목록과 블록 변경(+해당 청크만 다시 만들기)을 chunk-manager 에서 가져온다
+import { getChunkMeshes, setBlockAt } from './chunk-manager.js';
 
 // ===== 블록 조준·파괴·설치 =====
 // 화면 가운데에서 앞으로 보이지 않는 "광선"을 쏘아, 처음 닿는 블록이 무엇인지 알아낸다 (Raycaster)
@@ -31,12 +33,14 @@ function findTargetedBlock() {
   // 카메라가 보는 방향, 화면 가운데로 광선을 맞춘다
   raycaster.setFromCamera(SCREEN_CENTER, camera);
   // 광선이 닿은 것들이 가까운 순서로 들어 있다
-  const hits = raycaster.intersectObject(state.terrainMesh);
+  // [NEW] 지형이 청크별 mesh 여러 개이므로 전부를 한꺼번에 검사한다 (결과는 여러 mesh 에 걸쳐 가까운 순서로 정렬된다)
+  const hits = raycaster.intersectObjects(getChunkMeshes());
   if (hits.length === 0) return null;
 
   const closestHit = hits[0];
-  // instanceId 는 "InstancedMesh 의 몇 번째 칸에 맞았나". 그 칸이 어느 블록인지는 목록에서 찾는다
-  const position = state.exposedPositions[closestHit.instanceId];
+  // instanceId 는 "InstancedMesh 의 몇 번째 칸에 맞았나". 그 칸이 어느 블록인지는 맞은 mesh 의 목록에서 찾는다
+  // [NEW] 목록이 전역 하나가 아니라 청크 mesh 마다 userData 에 들어 있다
+  const position = closestHit.object.userData.exposedPositions[closestHit.instanceId];
   const faceNormal = closestHit.face.normal;
   return {
     x: position.x,
@@ -47,13 +51,7 @@ function findTargetedBlock() {
   };
 }
 
-/**
- * 블록 데이터가 바뀐 뒤 화면을 다시 그릴 준비를 한다. (mesh 를 새로 만든다)
- * PERF: 지금은 전체를 다시 만든다. 블록이 약 8천 개라 충분히 빠르다. 청크를 쓰는 Part 6 에서 바뀐 청크만 다시 만들도록 개선한다.
- */
-function rebuildTerrainMesh() {
-  buildTerrainMesh(state.terrainBlocks);
-}
+// [NEW] rebuildTerrainMesh 삭제: 전체 재생성은 이제 setBlockAt 이 바뀐 청크(와 이웃)만 다시 만드는 것으로 대체됐다
 
 /**
  * 조준한 블록을 부순다.
@@ -61,8 +59,8 @@ function rebuildTerrainMesh() {
  * @param {{x:number, y:number, z:number}} target - 부술 블록 좌표
  */
 function breakBlock(target) {
-  state.terrainBlocks.delete(getBlockKey(target.x, target.y, target.z));
-  rebuildTerrainMesh();
+  // [NEW] null = 제거. 변경 기록(modifiedBlocks)과 mesh 갱신까지 chunk-manager 가 한 번에 처리한다
+  setBlockAt(target.x, target.y, target.z, null);
 }
 
 /**
@@ -105,8 +103,8 @@ function placeBlock(target) {
   // 플레이어가 서 있는 칸이면 놓지 않는다
   if (isCellOverlappingPlayer(newX, newY, newZ)) return;
 
-  state.terrainBlocks.set(getBlockKey(newX, newY, newZ), CONFIG.PLACED_BLOCK_TYPE);
-  rebuildTerrainMesh();
+  // [NEW] 문자열 = 설치. 청크가 사라졌다 다시 생겨도 modifiedBlocks 덕분에 유지된다
+  setBlockAt(newX, newY, newZ, CONFIG.PLACED_BLOCK_TYPE);
 }
 
 /**

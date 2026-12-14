@@ -1,7 +1,7 @@
 /**
  * game-state.js
  * 역할: 화면 요소(DOM)와 바뀌는 게임 상태(state)를 보관한다.
- * 사용처: player.js, terrain.js, block-interaction.js, main.js
+ * 사용처: player.js, chunk-manager.js, block-interaction.js, main.js // [NEW] terrain.js 는 더는 state 를 쓰지 않는다
  * 의존: index.html 의 id 와 철자가 같아야 한다
  */
 
@@ -20,7 +20,7 @@ export const state = {
   previousFrameTimeMs: null, // 프레임 간격을 계산하기 위한 이전 시각
   velocityY: 0, // 중력과 점프에 사용하는 세로 속도
   isOnGround: false, // 바닥에 닿아 다음 점프가 가능한지 나타낸다
-  terrainBlocks: new Map(),  // 지금 존재하는 모든 블록. 키 "x,y,z" → 블록 종류
-  terrainMesh: null,         // 화면에 그려지는 InstancedMesh (블록이 바뀌면 새로 만든다)
-  exposedPositions: [],      // terrainMesh 의 n번째 칸이 어느 블록인지 알려 주는 좌표 목록
+  terrainBlocks: new Map(),  // [NEW] 지금 로드된 청크의 블록만 담는다(충돌 검사용). 키 "x,y,z" → 블록 종류
+  chunks: new Map(),         // [NEW] 로드된 청크. 키 "cx,cz" → { cx, cz, mesh, blockKeys(그 청크 블록 키의 Set) }
+  modifiedBlocks: new Map(), // [NEW] 플레이어가 바꾼 블록만. 키 "x,y,z" → 블록 종류, 또는 null(자연 블록을 부숨). 청크가 다시 생겨도 복원하고 Part 8 저장에도 쓴다
 };

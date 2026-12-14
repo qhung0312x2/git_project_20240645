@@ -8,7 +8,8 @@
 import { CONFIG } from './config.js';
 import { state, gameCanvas, startScreen, crosshair } from './game-state.js';
 import { scene, camera, renderer, createLights, handleResize } from './scene-setup.js';
-import { createTerrainBlocks, buildTerrainMesh } from './terrain.js';
+// [NEW] 지형은 이제 청크 단위로 만든다. terrain.js 의 createTerrainBlocks / buildTerrainMesh import 삭제
+import { updateChunksAround } from './chunk-manager.js';
 import {
   placeCameraOnTerrain,
   updatePlayer,
@@ -99,6 +100,13 @@ function runGameLoop() {
   state.previousFrameTimeMs = currentFrameTimeMs;
   // 긴 멈춤 뒤 순간이동하지 않도록 프레임 시간을 제한한다
   const dtSeconds = Math.min(rawDeltaSeconds, CONFIG.MAX_FRAME_SECONDS);
+  // [NEW] 플레이어 이동 전에 현재 위치 주변 청크를 만들고 먼 청크를 정리한다 (블록 좌표 = 카메라 좌표 반올림)
+  // PERF: 한 프레임에 만드는 청크 수를 제한해 새 청크가 많이 필요해도 프레임이 길게 멈추지 않게 한다
+  updateChunksAround(
+    Math.round(camera.position.x),
+    Math.round(camera.position.z),
+    CONFIG.MAX_CHUNKS_BUILT_PER_FRAME,
+  );
   // WASD와 수직 물리를 적용한 뒤 그리기 단계로 넘어간다
   updatePlayer(dtSeconds);
   renderer.render(scene, camera);
@@ -109,10 +117,9 @@ function runGameLoop() {
  * 게임을 처음 준비하고 이벤트를 연결한 뒤 루프를 시작한다.
  */
 function initGame() {
-  // 지형 생성: 데이터(Map)를 먼저 만들고, 그 데이터로 화면용 물체를 만든다
-  // 블록 데이터는 state 에 둔다. 부수고 놓을 때마다 이 Map 이 바뀐다
-  state.terrainBlocks = createTerrainBlocks();
-  buildTerrainMesh(state.terrainBlocks);
+  // [NEW] 시작 지점(0, 0) 주변 청크를 한 번에 전부 만든다 (Infinity = 프레임당 상한 없음)
+  // NOTE: 카메라를 놓기 전에 만들어야 첫 프레임부터 발밑에 땅이 있다
+  updateChunksAround(0, 0, Infinity);
   createLights();
   placeCameraOnTerrain();
   updateCameraRotation();

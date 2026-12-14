@@ -1,15 +1,12 @@
 /**
  * terrain.js
- * 역할: 지형 높이 계산, 블록 데이터(Map) 생성, 화면용 InstancedMesh 만들기·치우기를 담당한다.
- * 사용처: player.js, block-interaction.js, main.js
- * 의존: Three.js 전역 THREE, config.js, game-state.js, scene-setup.js, simplex-noise.js
+ * 역할: 지형 높이 계산과 청크 하나의 자연 지형 블록 데이터(Map) 생성을 담당한다. // [NEW] mesh 만들기는 chunk-manager.js 로 옮겼다
+ * 사용처: player.js, chunk-manager.js
+ * 의존: config.js, simplex-noise.js // [NEW] 화면(THREE, scene)과 state 에 의존하지 않는 순수 계산 모듈
  */
 
 import { CONFIG } from './config.js';
-import { state } from './game-state.js';
-import { scene } from './scene-setup.js';
 import { createSimplexNoise2D } from './simplex-noise.js';
-import { getBlockMaterials } from './block-textures.js'; // [NEW]
 
 // 프로그램 시작 때 한 번만 만든다. 시드가 같으므로 새로고침해도 같은 지형이다
 const getNoise = createSimplexNoise2D(CONFIG.NOISE_SEED);
@@ -17,12 +14,6 @@ const getNoise = createSimplexNoise2D(CONFIG.NOISE_SEED);
 // ===== 블록 지형 만들기 =====
 // 좌표 약속: 블록 (x, y, z) 의 "중심"이 정수 좌표이고, 한 변 길이는 1이다.
 // 그래서 블록 윗면의 높이는 y + 0.5 이다.
-
-// 모든 블록이 같은 모양을 쓰므로 한 번만 만들어 둔다 (mesh 를 새로 만들 때마다 다시 만들지 않는다)
-const blockGeometry = new THREE.BoxGeometry(1, 1, 1);
-// [NEW] 재질(텍스처)은 block-textures.js 가 종류별로 한 번만 만들어 둔다
-// NOTE: 지금 블록은 모두 'grass' 한 종류라 mesh 하나에 이 재질을 쓴다. Part 7 에서 종류가 늘면 종류마다 mesh 를 나눈다
-const TERRAIN_BLOCK_TYPE = 'grass';
 
 /**
  * 블록 하나의 좌표를 문자열 키로 바꾼다. (예: 10, 5, -3 → "10,5,-3")
@@ -55,20 +46,24 @@ export function getTerrainHeight(x, z) {
 }
 
 /**
- * 지형의 모든 블록을 Map 에 담아 돌려준다.
+ * [NEW] 청크 하나(cx, cz)의 자연 지형 블록을 Map 에 담아 돌려준다.
  * 각 칸에서 y = 0 부터 높이까지 빈틈없이 쌓는다.
+ * NOTE: 플레이어가 바꾼 블록(modifiedBlocks)은 여기서 적용하지 않는다. 적용은 chunk-manager.js 가 한다.
  *
+ * @param {number} cx - 청크의 x 번호
+ * @param {number} cz - 청크의 z 번호
  * @returns {Map<string, string>} 키는 "x,y,z", 값은 블록 종류('grass')
  */
-export function createTerrainBlocks() {
+export function createChunkBlocks(cx, cz) {
   const blocks = new Map();
-  // 지형 중심이 (0, 0) 이 되도록 시작 좌표를 반만큼 뒤로 민다
-  const startCoordinate = -Math.floor(CONFIG.TERRAIN_SIZE / 2);
+  // [NEW] 청크 (cx, cz) 의 첫 블록 좌표. 블록 x 범위는 cx*S ... cx*S+S-1 이다
+  const startX = cx * CONFIG.CHUNK_SIZE;
+  const startZ = cz * CONFIG.CHUNK_SIZE;
 
-  for (let xIndex = 0; xIndex < CONFIG.TERRAIN_SIZE; xIndex++) {
-    for (let zIndex = 0; zIndex < CONFIG.TERRAIN_SIZE; zIndex++) {
-      const x = startCoordinate + xIndex;
-      const z = startCoordinate + zIndex;
+  for (let xIndex = 0; xIndex < CONFIG.CHUNK_SIZE; xIndex++) {
+    for (let zIndex = 0; zIndex < CONFIG.CHUNK_SIZE; zIndex++) {
+      const x = startX + xIndex;
+      const z = startZ + zIndex;
       const height = getTerrainHeight(x, z);
       for (let y = 0; y < height; y++) {
         blocks.set(getBlockKey(x, y, z), 'grass');
@@ -85,7 +80,7 @@ export function createTerrainBlocks() {
  * @param {Map<string, string>} blocks - 지형 블록들
  * @returns {boolean} 보이면 true
  */
-function isBlockExposed(blocks, x, y, z) {
+export function isBlockExposed(blocks, x, y, z) { // [NEW] chunk-manager.js 가 쓰도록 export
   // 위/아래/좌/우/앞/뒤 이웃 여섯 곳
   const neighborOffsets = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
   for (const [dx, dy, dz] of neighborOffsets) {
@@ -95,65 +90,4 @@ function isBlockExposed(blocks, x, y, z) {
     if (!blocks.has(getBlockKey(x + dx, neighborY, z + dz))) return true;
   }
   return false;
-}
-
-/**
- * 블록 Map 을 화면에 그릴 물체로 만들어 scene 에 넣는다.
- * PERF: 블록마다 Mesh 를 만들면 수만 개가 되어 느리다. InstancedMesh 는 같은 모양을
- *       한 번에 묶어 그리므로, 드러난 블록만 골라 InstancedMesh 하나로 그린다.
- *
- * @param {Map<string, string>} blocks - 지형 블록들
- */
-export function buildTerrainMesh(blocks) {
-  // 0) 이전에 만든 mesh 가 있으면 먼저 치운다. 안 치우면 겹쳐 그려지고 메모리도 샌다
-  removeTerrainMesh();
-
-  // 1) 드러난 블록의 좌표만 모은다
-  const exposedPositions = [];
-  for (const key of blocks.keys()) {
-    const [x, y, z] = key.split(',').map(Number);
-    if (isBlockExposed(blocks, x, y, z)) exposedPositions.push({ x, y, z });
-  }
-
-  // 2) 모양과 재질은 맨 위에서 한 번만 만든 것을 계속 쓴다. 색은 블록마다 따로 준다
-  // [NEW] 재질 배열을 넘기면 BoxGeometry 의 여섯 면이 각각 다른 텍스처를 쓴다
-  const terrainMesh = new THREE.InstancedMesh(
-    blockGeometry,
-    getBlockMaterials(TERRAIN_BLOCK_TYPE),
-    exposedPositions.length
-  );
-
-  // 3) 블록마다 위치와 밝기를 정해 넣는다
-  const placeholder = new THREE.Object3D(); // 위치 계산용 빈 물체
-  const blockColor = new THREE.Color();
-  exposedPositions.forEach(({ x, y, z }, index) => {
-    placeholder.position.set(x, y, z);
-    placeholder.updateMatrix();
-    terrainMesh.setMatrixAt(index, placeholder.matrix);
-
-    // [NEW] 높을수록 밝게 해서 산과 계곡이 구분되게 한다. 회색(r=g=b)이라 텍스처 색조는 바뀌지 않고 밝기만 곱해진다
-    const heightRatio = y / (CONFIG.MAX_TERRAIN_HEIGHT - 1);
-    const brightness =
-      CONFIG.BLOCK_BRIGHTNESS_LOW + (CONFIG.BLOCK_BRIGHTNESS_HIGH - CONFIG.BLOCK_BRIGHTNESS_LOW) * heightRatio;
-    blockColor.setRGB(brightness, brightness, brightness);
-    terrainMesh.setColorAt(index, blockColor);
-  });
-  scene.add(terrainMesh);
-
-  // 4) 나중에 "조준한 칸이 어느 블록인지" 알아낼 수 있도록 기억해 둔다
-  state.terrainMesh = terrainMesh;
-  state.exposedPositions = exposedPositions;
-}
-
-/**
- * 화면에 있는 지형 mesh 를 scene 에서 떼어 내고 메모리를 돌려준다.
- * 블록이 바뀔 때마다 mesh 를 새로 만들기 때문에 필요하다.
- */
-function removeTerrainMesh() {
-  if (state.terrainMesh === null) return;
-  scene.remove(state.terrainMesh);
-  // NOTE: InstancedMesh 가 쓰는 위치·색 버퍼를 해제한다. 이 버전에 dispose 가 없으면 건너뛴다
-  if (typeof state.terrainMesh.dispose === 'function') state.terrainMesh.dispose();
-  state.terrainMesh = null;
-  state.exposedPositions = [];
 }
