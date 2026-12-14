@@ -107,7 +107,7 @@ export const projects = [
       vi: ['36 từ vựng cơ bản kèm phiên âm', 'Không framework, không bước build', 'Chạy offline, dùng tốt trên điện thoại'],
       ko: ['발음 표기가 있는 기초 어휘 36개', '프레임워크·빌드 과정 없음', '오프라인 동작, 휴대폰에서도 사용 가능'],
     },
-    links: { demo: 'topik/', repo: `${GITHUB}/git_project_20240645/tree/main/mobile/profile/topik` },
+    links: { demo: 'topik/', repo: `${GITHUB}/Topik-AI-Coach` },
   },
   {
     id: 'gts-sleep',
