@@ -26,7 +26,24 @@ export const CONFIG = {
       side: { file: 'assets/textures/dirt-side.png', fallbackColor: 0x8b5a2b },   // 옆면: 풀이 덮인 흙
       bottom: { file: 'assets/textures/dirt-side.png', fallbackColor: 0x8b5a2b }, // 아랫면: 흙 (새 이미지가 생기면 바꾼다)
     },
+    // [NEW] 아래 세 종류는 여섯 면이 같은 그림이라 top/side/bottom 이 같은 파일을 가리킨다
+    wood: {
+      top: { file: 'assets/textures/wood.png', fallbackColor: 0x9c7a3c },    // 나무 널빤지
+      side: { file: 'assets/textures/wood.png', fallbackColor: 0x9c7a3c },
+      bottom: { file: 'assets/textures/wood.png', fallbackColor: 0x9c7a3c },
+    },
+    stone: {
+      top: { file: 'assets/textures/stone.png', fallbackColor: 0x808080 },    // 돌
+      side: { file: 'assets/textures/stone.png', fallbackColor: 0x808080 },
+      bottom: { file: 'assets/textures/stone.png', fallbackColor: 0x808080 },
+    },
+    brick: {
+      top: { file: 'assets/textures/brick.png', fallbackColor: 0xa0442c },    // 벽돌
+      side: { file: 'assets/textures/brick.png', fallbackColor: 0xa0442c },
+      bottom: { file: 'assets/textures/brick.png', fallbackColor: 0xa0442c },
+    },
   },
+  INVENTORY_BLOCK_TYPES: ['grass', 'wood', 'stone', 'brick'], // [NEW] 인벤토리 칸 순서. i 번째 칸은 숫자키 i+1 로 고른다
   AMBIENT_LIGHT_INTENSITY: 0.6, // 모든 면을 고르게 비추는 빛의 세기
   SUN_LIGHT_INTENSITY: 0.8,   // 한 방향에서 오는 햇빛의 세기. 면마다 밝기가 달라 입체감이 생긴다
   CAMERA_FOV_DEG: 75,         // 시야각(도). 클수록 넓게 보임
@@ -46,7 +63,7 @@ export const CONFIG = {
   SPAWN_HEIGHT_ABOVE_GROUND: 8, // 시작 지점에서 낙하를 볼 수 있도록 지면보다 높게 둔다
   FALL_RESET_Y: -20,           // 이 높이 아래로 떨어지면 플레이어를 시작 위치로 되돌린다
   REACH_DISTANCE: 5,          // 블록을 조준해서 부수거나 놓을 수 있는 최대 거리(블록 단위)
-  PLACED_BLOCK_TYPE: 'grass', // 우클릭으로 놓는 블록 종류. Part 7(인벤토리)에서 선택 가능해진다
+  // [NEW] PLACED_BLOCK_TYPE 삭제: 놓을 블록 종류는 이제 state.selectedBlockType 으로 고른다
   MOUSE_BUTTON_BREAK: 0,      // 블록을 부수는 마우스 버튼 번호 (0 = 왼쪽)
   MOUSE_BUTTON_PLACE: 2,      // 블록을 놓는 마우스 버튼 번호 (2 = 오른쪽)
 };

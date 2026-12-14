@@ -6,7 +6,7 @@
  */
 
 import { CONFIG } from './config.js';
-import { state, gameCanvas, startScreen, crosshair } from './game-state.js';
+import { state, gameCanvas, startScreen, crosshair, inventoryBar } from './game-state.js';
 import { scene, camera, renderer, createLights, handleResize } from './scene-setup.js';
 // [NEW] 지형은 이제 청크 단위로 만든다. terrain.js 의 createTerrainBlocks / buildTerrainMesh import 삭제
 import { updateChunksAround } from './chunk-manager.js';
@@ -18,6 +18,8 @@ import {
   handleWindowBlur,
 } from './player.js';
 import { handleMouseDown, handleContextMenu } from './block-interaction.js';
+// [NEW] 인벤토리 칸 만들기와 숫자키 선택
+import { initInventory, handleInventoryKeyDown } from './inventory.js';
 
 // ===== 마우스로 시야 돌리기 =====
 /**
@@ -72,6 +74,8 @@ function handlePointerLockChange() {
   startScreen.classList.toggle('is-hidden', isLocked);
   // 조준점은 반대로, 게임 중에만 보인다
   crosshair.classList.toggle('is-hidden', !isLocked);
+  // [NEW] 인벤토리 막대도 조준점처럼 게임 중에만 보인다
+  inventoryBar.classList.toggle('is-hidden', !isLocked);
   // 락이 풀리면 키 입력을 비워 Esc 이후에도 이동 키가 눌린 채 남지 않게 한다
   if (!isLocked) state.pressedKeys.clear();
 }
@@ -123,6 +127,8 @@ function initGame() {
   createLights();
   placeCameraOnTerrain();
   updateCameraRotation();
+  // [NEW] 인벤토리 칸을 만들고 첫 칸(잔디)을 선택 표시한다
+  initInventory();
 
   // 안내 화면을 클릭하면 시작 (안내 화면이 캔버스를 덮고 있으므로 여기에 연결)
   startScreen.addEventListener('click', handleStartClick);
@@ -130,6 +136,8 @@ function initGame() {
   // 키 입력은 이벤트에서 기록하고 매 프레임 이동에 반영한다
   document.addEventListener('keydown', handleKeyDown);
   document.addEventListener('keyup', handleKeyUp);
+  // [NEW] 숫자키 1~4 로 놓을 블록 종류 고르기
+  document.addEventListener('keydown', handleInventoryKeyDown);
   // 블록 부수기·놓기, 그리고 우클릭 메뉴 막기
   document.addEventListener('mousedown', handleMouseDown);
   document.addEventListener('contextmenu', handleContextMenu);

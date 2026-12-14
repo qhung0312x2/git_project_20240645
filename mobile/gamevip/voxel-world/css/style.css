@@ -22,6 +22,20 @@
   --crosshair-color: #ffffff;
   /* [NEW] 어두운 그림자로 밝은 배경에서도 선의 윤곽을 살린다. */
   --crosshair-shadow: rgba(0, 0, 0, 0.9);
+  /* [NEW] 인벤토리 칸 한 변의 크기. 텍스처가 알아볼 만하고 화면을 덜 가리는 크기다. */
+  --inventory-slot-size: 56px;
+  /* [NEW] 칸 사이 간격. 칸이 서로 붙어 하나로 보이지 않게 한다. */
+  --inventory-gap: 8px;
+  /* [NEW] 화면 아래 가장자리에서 띄우는 거리다. */
+  --inventory-bottom: 16px;
+  /* [NEW] 선택되지 않은 칸의 테두리는 눈에 덜 띄는 회색으로 한다. */
+  --inventory-border-color: #888888;
+  /* [NEW] 선택된 칸은 빨간 테두리로 한눈에 구분한다. */
+  --inventory-selected-border-color: #e03030;
+  /* [NEW] 테두리 두께. 선택 여부와 같아야 선택해도 칸 크기가 흔들리지 않는다. */
+  --inventory-border-width: 3px;
+  /* [NEW] 칸 숫자 색. 텍스처 위에서도 읽히도록 흰색에 그림자를 쓴다. */
+  --inventory-number-color: #ffffff;
 }
 
 /* 브라우저마다 다른 기본 여백과 상자 계산 방식을 통일한다. */
@@ -107,6 +121,70 @@ body {
 #crosshair.is-hidden {
   /* [NEW] 시작 전에는 조준점과 레이아웃을 완전히 숨긴다. */
   display: none;
+}
+
+/* [NEW] 선택한 블록 종류를 알려 주는 인벤토리 막대를 화면 아래 가운데에 고정한다. */
+#inventory-bar {
+  /* [NEW] 페이지가 아니라 화면을 기준으로 고정한다. */
+  position: fixed;
+  /* [NEW] 화면 아래에서 조금 띄운다. */
+  bottom: var(--inventory-bottom);
+  /* [NEW] 가로 가운데 기준점을 잡는다. */
+  left: 50%;
+  /* [NEW] 막대 자신의 절반만큼 왼쪽으로 당겨 정확히 가운데에 둔다. */
+  transform: translateX(-50%);
+  /* [NEW] 칸을 가로로 나란히 놓는다. */
+  display: flex;
+  /* [NEW] 칸 사이 간격을 둔다. */
+  gap: var(--inventory-gap);
+  /* [NEW] 조준점과 같은 층(0)이다. 시작 안내는 문서에서 뒤에 있어 위에 그려지고, 시작 전에는 막대가 숨겨진다. */
+  z-index: 0;
+  /* [NEW] 마우스 클릭을 가로채지 않게 한다. */
+  pointer-events: none;
+}
+
+/* [NEW] id 선택자도 함께 써서 위의 display:flex 보다 우선 숨긴다. */
+#inventory-bar.is-hidden {
+  /* [NEW] 시작 전에는 막대를 완전히 숨긴다. */
+  display: none;
+}
+
+/* [NEW] 인벤토리의 한 칸. 블록 텍스처가 배경으로 깔린다. */
+.inventory-slot {
+  /* [NEW] 숫자를 칸 안에서 위치시키기 위한 기준이다. */
+  position: relative;
+  /* [NEW] 정사각형 칸의 가로 크기다. */
+  width: var(--inventory-slot-size);
+  /* [NEW] 정사각형 칸의 세로 크기다. */
+  height: var(--inventory-slot-size);
+  /* [NEW] 평소엔 회색 테두리를 둔다. */
+  border: var(--inventory-border-width) solid var(--inventory-border-color);
+  /* [NEW] 이미지를 칸 전체에 채운다. */
+  background-size: cover;
+  /* [NEW] 16x16 픽셀 그림이 흐려지지 않고 선명하게 커지게 한다. */
+  image-rendering: pixelated;
+}
+
+/* [NEW] 선택된 칸은 테두리 색만 바꿔 크기는 그대로 둔다. */
+.inventory-slot.is-selected {
+  /* [NEW] 빨간 테두리로 현재 선택을 알린다. */
+  border-color: var(--inventory-selected-border-color);
+}
+
+/* [NEW] 칸 번호를 왼쪽 위에 작게 보인다. */
+.inventory-slot-number {
+  /* [NEW] 칸 안쪽 모서리에 둔다. */
+  position: absolute;
+  /* [NEW] 위쪽에서 살짝 띄운다. */
+  top: 2px;
+  /* [NEW] 왼쪽에서 살짝 띄운다. */
+  left: 4px;
+  /* [NEW] 칸을 가리지 않도록 작은 글씨로 쓴다. */
+  font-size: 0.75rem;
+  /* [NEW] 텍스처 위에서 읽히는 색이다. */
+  color: var(--inventory-number-color);
+  /* [NEW] 밝은 텍스처 위에서도 윤곽이 보이게 어두운 그림자를 둔다. */
+  text-shadow: 0 0 2px var(--crosshair-shadow);
 }
 
 /* 시작 안내가 게임 화면 전체를 덮도록 고정 배치한다. */

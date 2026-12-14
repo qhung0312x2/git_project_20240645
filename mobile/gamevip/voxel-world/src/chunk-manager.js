@@ -78,70 +78,80 @@ function applyChunkModifiedBlocks(cx, cz, chunkBlocks) {
 }
 
 /**
- * 청크의 드러난 블록을 하나의 InstancedMesh로 만든다.
+ * 청크의 드러난 블록을 종류별 InstancedMesh Map으로 만든다.
  *
  * @param {number} cx - 청크의 x 좌표
  * @param {number} cz - 청크의 z 좌표
  * @param {Set<string>} blockKeys - 이 청크에 속한 블록 키 집합
- * @returns {THREE.InstancedMesh} 생성된 청크 mesh
+ * @returns {Map<string, THREE.InstancedMesh>} 블록 종류별로 만든 청크 mesh
  */
-function buildChunkMesh(cx, cz, blockKeys) {
-  // [NEW] 드러난 면만 고르면 폐쇄 지형은 그리지 않아 무거운 청크를 줄인다.
-  const exposedPositions = [];
+function buildChunkMeshes(cx, cz, blockKeys) {
+  // [NEW] 종류가 섞여도 각 mesh가 한 종류만 그리도록 좌표를 종류별로 묶는다.
+  const exposedPositionsByBlockType = new Map();
   for (const key of blockKeys) {
     if (!state.terrainBlocks.has(key)) continue;
 
     const [x, y, z] = key.split(',').map(Number);
     if (isBlockExposed(state.terrainBlocks, x, y, z)) {
-      exposedPositions.push({ x, y, z });
+      const blockType = state.terrainBlocks.get(key);
+      if (!exposedPositionsByBlockType.has(blockType)) {
+        exposedPositionsByBlockType.set(blockType, []);
+      }
+      exposedPositionsByBlockType.get(blockType).push({ x, y, z });
     }
   }
 
-  // [NEW] 현재 계약의 기본 지형은 grass 재질 하나를 공유하므로 색조만 높이별로 바꾼다.
-  const mesh = new THREE.InstancedMesh(
-    blockGeometry,
-    getBlockMaterials('grass'),
-    exposedPositions.length
-  );
-
+  // [NEW] 종류마다 하나의 mesh를 만들면 같은 종류 텍스처를 한 번에 그리고 재질을 공유한다.
+  const meshes = new Map();
   const placeholder = new THREE.Object3D();
   const blockColor = new THREE.Color();
   const heightRange = Math.max(1, CONFIG.MAX_TERRAIN_HEIGHT - 1);
 
-  exposedPositions.forEach(({ x, y, z }, index) => {
-    // [NEW] 인스턴스 위치는 raycaster가 찾은 인덱스와 좌표를 연결하기 위해 행렬로 저장한다.
-    placeholder.position.set(x, y, z);
-    placeholder.updateMatrix();
-    mesh.setMatrixAt(index, placeholder.matrix);
+  for (const [blockType, exposedPositions] of exposedPositionsByBlockType) {
+    const mesh = new THREE.InstancedMesh(
+      blockGeometry,
+      getBlockMaterials(blockType),
+      exposedPositions.length
+    );
 
-    const heightRatio = y / heightRange;
-    const brightness =
-      CONFIG.BLOCK_BRIGHTNESS_LOW +
-      (CONFIG.BLOCK_BRIGHTNESS_HIGH - CONFIG.BLOCK_BRIGHTNESS_LOW) * heightRatio;
-    blockColor.setRGB(brightness, brightness, brightness);
-    mesh.setColorAt(index, blockColor);
-  });
+    exposedPositions.forEach(({ x, y, z }, index) => {
+      // [NEW] 인스턴스 번호와 좌표를 쌍으로 저장해 raycaster가 맞은 블록을 찾는다.
+      placeholder.position.set(x, y, z);
+      placeholder.updateMatrix();
+      mesh.setMatrixAt(index, placeholder.matrix);
 
-  // [NEW] raycaster는 mesh의 인스턴스 번호로 원래 블록 좌표를 찾는다.
-  mesh.userData.exposedPositions = exposedPositions;
-  scene.add(mesh);
-  return mesh;
+      const heightRatio = y / heightRange;
+      const brightness =
+        CONFIG.BLOCK_BRIGHTNESS_LOW +
+        (CONFIG.BLOCK_BRIGHTNESS_HIGH - CONFIG.BLOCK_BRIGHTNESS_LOW) * heightRatio;
+      blockColor.setRGB(brightness, brightness, brightness);
+      mesh.setColorAt(index, blockColor);
+    });
+
+    // [NEW] 종류와 좌표 메타데이터를 mesh에 붙여 상호작용과 종류 구분에 사용한다.
+    mesh.userData.exposedPositions = exposedPositions;
+    mesh.userData.blockType = blockType;
+    meshes.set(blockType, mesh);
+    scene.add(mesh);
+  }
+
+  return meshes;
 }
 
 /**
  * 기존 청크 mesh를 치우고 새 mesh로 다시 만든다.
  *
- * @param {{cx: number, cz: number, mesh: THREE.InstancedMesh, blockKeys: Set<string>}} chunk
+ * @param {{cx: number, cz: number, meshes: Map<string, THREE.InstancedMesh>, blockKeys: Set<string>}} chunk
  * 청크 상태
  * @returns {void}
  */
 function rebuildChunkMesh(chunk) {
-  // [NEW] 겹쳐 그리는 오래된 mesh를 먼저 제거해 한 칸당 한 번만 표시하게 한다.
-  if (chunk.mesh !== null) {
-    scene.remove(chunk.mesh);
-    if (typeof chunk.mesh.dispose === 'function') chunk.mesh.dispose();
+  // [NEW] 종류가 바뀌었을 수 있으므로 이 청크의 모든 오래된 mesh를 먼저 치운다.
+  for (const mesh of chunk.meshes.values()) {
+    scene.remove(mesh);
+    if (typeof mesh.dispose === 'function') mesh.dispose();
   }
-  chunk.mesh = buildChunkMesh(chunk.cx, chunk.cz, chunk.blockKeys);
+  chunk.meshes = buildChunkMeshes(chunk.cx, chunk.cz, chunk.blockKeys);
 }
 
 /**
@@ -161,8 +171,9 @@ function createChunk(cx, cz) {
     state.terrainBlocks.set(key, blockType);
   }
 
-  const chunk = { cx, cz, mesh: null, blockKeys };
-  chunk.mesh = buildChunkMesh(cx, cz, blockKeys);
+  // [NEW] 청크는 종류별 mesh Map을 소유해 각 종류를 독립적으로 다시 만들 수 있다.
+  const chunk = { cx, cz, meshes: new Map(), blockKeys };
+  chunk.meshes = buildChunkMeshes(cx, cz, blockKeys);
   state.chunks.set(getChunkKey(cx, cz), chunk);
 }
 
@@ -179,9 +190,10 @@ function unloadChunk(cx, cz) {
   const chunk = state.chunks.get(chunkKey);
   if (!chunk) return false;
 
-  if (chunk.mesh !== null) {
-    scene.remove(chunk.mesh);
-    if (typeof chunk.mesh.dispose === 'function') chunk.mesh.dispose();
+  // [NEW] 정리할 때도 종류별 mesh를 하나씩 모두 scene과 자원 목록에서 제거한다.
+  for (const mesh of chunk.meshes.values()) {
+    scene.remove(mesh);
+    if (typeof mesh.dispose === 'function') mesh.dispose();
   }
 
   for (const blockKey of chunk.blockKeys) {
@@ -317,10 +329,12 @@ export function setBlockAt(x, y, z, blockType) {
  * @returns {THREE.InstancedMesh[]} Raycaster에 넘길 mesh 배열
  */
 export function getChunkMeshes() {
-  // [NEW] 중간에 mesh가 없는 청크는 제외해 Raycaster가 유효한 물체만 검사한다.
+  // [NEW] 모든 청크의 종류별 Map을 펼쳐 Raycaster가 건드릴 전체 mesh 배열을 만든다.
   const meshes = [];
   for (const chunk of state.chunks.values()) {
-    if (chunk.mesh !== null) meshes.push(chunk.mesh);
+    for (const mesh of chunk.meshes.values()) {
+      meshes.push(mesh);
+    }
   }
   return meshes;
 }

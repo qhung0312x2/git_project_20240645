@@ -104,7 +104,8 @@ function placeBlock(target) {
   if (isCellOverlappingPlayer(newX, newY, newZ)) return;
 
   // [NEW] 문자열 = 설치. 청크가 사라졌다 다시 생겨도 modifiedBlocks 덕분에 유지된다
-  setBlockAt(newX, newY, newZ, CONFIG.PLACED_BLOCK_TYPE);
+  // [NEW] 고정 종류 대신 인벤토리에서 고른 종류를 놓는다
+  setBlockAt(newX, newY, newZ, state.selectedBlockType);
 }
 
 /**
