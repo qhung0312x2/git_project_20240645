@@ -2,11 +2,12 @@
  * terrain.js
  * 역할: 지형 높이 계산과 청크 하나의 자연 지형 블록 데이터(Map) 생성을 담당한다. // [NEW] mesh 만들기는 chunk-manager.js 로 옮겼다
  * 사용처: player.js, chunk-manager.js
- * 의존: config.js, simplex-noise.js // [NEW] 화면(THREE, scene)과 state 에 의존하지 않는 순수 계산 모듈
+ * 의존: config.js, simplex-noise.js, terrain-layers.js // [NEW] 화면(THREE, scene)과 state 에 의존하지 않는 순수 계산 모듈
  */
 
 import { CONFIG } from './config.js';
 import { createSimplexNoise2D } from './simplex-noise.js';
+import { getNaturalBlockType } from './terrain-layers.js'; // [NEW] Part 9: 깊이와 높이로 눈·잔디·흙·돌을 정하는 순수 함수
 
 // 프로그램 시작 때 한 번만 만든다. 시드가 같으므로 새로고침해도 같은 지형이다
 const getNoise = createSimplexNoise2D(CONFIG.NOISE_SEED);
@@ -47,12 +48,12 @@ export function getTerrainHeight(x, z) {
 
 /**
  * [NEW] 청크 하나(cx, cz)의 자연 지형 블록을 Map 에 담아 돌려준다.
- * 각 칸에서 y = 0 부터 높이까지 빈틈없이 쌓는다.
+ * 각 칸에서 y = 0 부터 높이까지 빈틈없이 쌓고, 블록 종류는 높이·깊이에 따라 정한다. // [NEW]
  * NOTE: 플레이어가 바꾼 블록(modifiedBlocks)은 여기서 적용하지 않는다. 적용은 chunk-manager.js 가 한다.
  *
  * @param {number} cx - 청크의 x 번호
  * @param {number} cz - 청크의 z 번호
- * @returns {Map<string, string>} 키는 "x,y,z", 값은 블록 종류('grass')
+ * @returns {Map<string, string>} 키는 "x,y,z", 값은 블록 종류('snow'|'grass'|'dirt'|'stone') // [NEW]
  */
 export function createChunkBlocks(cx, cz) {
   const blocks = new Map();
@@ -65,8 +66,9 @@ export function createChunkBlocks(cx, cz) {
       const x = startX + xIndex;
       const z = startZ + zIndex;
       const height = getTerrainHeight(x, z);
+      const topY = height - 1; // [NEW] 이 칸의 맨 위 블록 y. 깊이는 여기서부터 센다
       for (let y = 0; y < height; y++) {
-        blocks.set(getBlockKey(x, y, z), 'grass');
+        blocks.set(getBlockKey(x, y, z), getNaturalBlockType(y, topY)); // [NEW] 고정 'grass' 대신 층별 종류
       }
     }
   }

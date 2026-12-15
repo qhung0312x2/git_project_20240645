@@ -2,15 +2,17 @@
  * player.js
  * 역할: 플레이어의 키 입력, WASD 이동, 중력, 점프, 블록 충돌, 시작 위치를 담당한다.
  * 사용처: main.js
- * 의존: config.js, game-state.js, scene-setup.js(camera), terrain.js, chunk-manager.js
+ * 의존: config.js, game-state.js, scene-setup.js(camera), terrain.js, chunk-manager.js, physics.js
  */
 
 import { CONFIG } from './config.js';
 import { state, gameCanvas } from './game-state.js';
 import { camera } from './scene-setup.js';
-import { getBlockKey, getTerrainHeight } from './terrain.js';
+import { getTerrainHeight } from './terrain.js';
 // [NEW] 플레이어가 선 곳의 청크가 만들어졌는지 확인하려고 가져온다
 import { getChunkCoords, getChunkKey } from './chunk-manager.js';
+// [NEW] 충돌 계산은 좀비와 함께 쓰도록 physics.js 로 옮겼다
+import { doesBoxCollide, getLandingFeetY } from './physics.js';
 
 /**
  * 카메라를 지형 가운데(0, 0) 위, 지면보다 높게 놓아 중력으로 떨어지게 한다.
@@ -25,70 +27,12 @@ export function placeCameraOnTerrain() {
 /**
  * 플레이어를 공통 시작 위치로 되돌리고 세로 운동을 초기화한다.
  */
-function resetPlayerPosition() {
+export function resetPlayerPosition() {
   // 재시작과 낙하 초기화가 같은 위치 계산을 사용하게 한다
   placeCameraOnTerrain();
   // 이전 낙하 속도와 접지 상태가 새 위치에 영향을 주지 않게 한다
   state.velocityY = 0;
   state.isOnGround = false;
-}
-
-/**
- * 실수 좌표가 속한 블록 칸에 단단한 블록이 있는지 확인한다.
- */
-function isSolidBlockAt(x, y, z) {
-  // 블록 중심이 정수 좌표이므로 가장 가까운 칸을 Map 에서 찾는다
-  return state.terrainBlocks.has(getBlockKey(Math.round(x), Math.round(y), Math.round(z)));
-}
-
-/**
- * 플레이어의 충돌 상자와 겹치는 단단한 블록이 있는지 확인한다.
- */
-function doesPlayerBoxCollide(centerX, feetY, centerZ) {
-  // 경계에서 미세하게 겹치는 오차를 줄여 정확히 선 상태를 허용한다
-  const minX = centerX - CONFIG.PLAYER_HALF_WIDTH + CONFIG.COLLISION_EPSILON;
-  const maxX = centerX + CONFIG.PLAYER_HALF_WIDTH - CONFIG.COLLISION_EPSILON;
-  const minY = feetY + CONFIG.COLLISION_EPSILON;
-  const maxY = feetY + CONFIG.PLAYER_HEIGHT - CONFIG.COLLISION_EPSILON;
-  const minZ = centerZ - CONFIG.PLAYER_HALF_WIDTH + CONFIG.COLLISION_EPSILON;
-  const maxZ = centerZ + CONFIG.PLAYER_HALF_WIDTH - CONFIG.COLLISION_EPSILON;
-
-  // 반올림한 경계 칸을 모두 살펴 어떤 축의 블록도 놓치지 않는다
-  for (let x = Math.round(minX); x <= Math.round(maxX); x++) {
-    for (let y = Math.round(minY); y <= Math.round(maxY); y++) {
-      for (let z = Math.round(minZ); z <= Math.round(maxZ); z++) {
-        // 한 칸이라도 블록이면 플레이어 상자와 충돌한 것이다
-        if (isSolidBlockAt(x, y, z)) return true;
-      }
-    }
-  }
-  // 검사한 모든 칸이 비어 있으면 이동할 수 있다
-  return false;
-}
-
-/**
- * 낙하 중 충돌한 블록의 윗면에 맞춰 발 높이를 계산한다.
- */
-function getLandingFeetY(centerX, feetY, centerZ, previousFeetY) {
-  // 발이 지나간 수직 구간과 플레이어 폭 안의 블록만 확인한다
-  const minX = centerX - CONFIG.PLAYER_HALF_WIDTH + CONFIG.COLLISION_EPSILON;
-  const maxX = centerX + CONFIG.PLAYER_HALF_WIDTH - CONFIG.COLLISION_EPSILON;
-  const minZ = centerZ - CONFIG.PLAYER_HALF_WIDTH + CONFIG.COLLISION_EPSILON;
-  const maxZ = centerZ + CONFIG.PLAYER_HALF_WIDTH - CONFIG.COLLISION_EPSILON;
-  let landingFeetY = null;
-  // 가장 높은 윗면을 골라 발이 블록 속으로 들어가지 않게 한다
-  for (let x = Math.round(minX); x <= Math.round(maxX); x++) {
-    for (let y = Math.round(feetY); y <= Math.round(previousFeetY); y++) {
-      for (let z = Math.round(minZ); z <= Math.round(maxZ); z++) {
-        // 낙하 중 실제로 통과한 블록의 윗면만 착지 후보로 삼는다
-        if (isSolidBlockAt(x, y, z) && y + 0.5 >= feetY && y + 0.5 <= previousFeetY) {
-          landingFeetY = landingFeetY === null ? y + 0.5 : Math.max(landingFeetY, y + 0.5);
-        }
-      }
-    }
-  }
-  // 충돌한 블록이 있다면 정확한 윗면 높이를 반환한다
-  return landingFeetY;
 }
 
 // ===== 키보드 입력과 플레이어 물리 =====
@@ -173,7 +117,7 @@ function movePlayerAlongAxis(axis, movement, feetY) {
   // 한 축만 이동하므로 다른 축 방향으로 벽을 따라 미끄러질 수 있다
   camera.position[axis] += movement;
   // 몸 상자가 블록과 겹치면 방금 이동한 축만 원래대로 복구한다
-  if (doesPlayerBoxCollide(camera.position.x, feetY, camera.position.z)) {
+  if (doesBoxCollide(camera.position.x, feetY, camera.position.z, CONFIG.PLAYER_HALF_WIDTH, CONFIG.PLAYER_HEIGHT)) {
     camera.position[axis] = previousPosition;
   }
 }
@@ -194,7 +138,7 @@ function updatePlayerVertical(dtSeconds, isJumpPressed) {
   // 세로 속도와 프레임 시간을 곱해 다음 위치를 시험한다
   const nextFeetY = previousFeetY + state.velocityY * dtSeconds;
   // 다음 위치에서 충돌하지 않으면 계산한 발 높이를 적용한다
-  if (!doesPlayerBoxCollide(camera.position.x, nextFeetY, camera.position.z)) {
+  if (!doesBoxCollide(camera.position.x, nextFeetY, camera.position.z, CONFIG.PLAYER_HALF_WIDTH, CONFIG.PLAYER_HEIGHT)) {
     camera.position.y = nextFeetY + CONFIG.EYE_HEIGHT;
     state.isOnGround = false;
     return;
@@ -203,7 +147,7 @@ function updatePlayerVertical(dtSeconds, isJumpPressed) {
   // 충돌했으므로 수직 이동은 취소하고 방향에 따라 착지나 머리 충돌을 처리한다
   if (state.velocityY < 0) {
     // 낙하 중이면 블록 윗면에 발을 정확히 맞춘다
-    const landingFeetY = getLandingFeetY(camera.position.x, nextFeetY, camera.position.z, previousFeetY);
+    const landingFeetY = getLandingFeetY(camera.position.x, nextFeetY, camera.position.z, previousFeetY, CONFIG.PLAYER_HALF_WIDTH);
     if (landingFeetY !== null) camera.position.y = landingFeetY + CONFIG.EYE_HEIGHT;
     state.isOnGround = true;
   } else {

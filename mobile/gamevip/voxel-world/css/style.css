@@ -36,6 +36,32 @@
   --inventory-border-width: 3px;
   /* [NEW] 칸 숫자 색. 텍스처 위에서도 읽히도록 흰색에 그림자를 쓴다. */
   --inventory-number-color: #ffffff;
+  /* [NEW] 체력바 바깥 틀의 가로 크기다. */
+  --health-bar-width: 200px;
+  /* [NEW] 체력바 바깥 틀의 세로 크기다. */
+  --health-bar-height: 20px;
+  /* [NEW] 화면 왼쪽·위 가장자리에서 띄우는 거리다. */
+  --health-bar-margin: 16px;
+  /* [NEW] 체력바 테두리 두께다. */
+  --health-bar-border-width: 3px;
+  /* [NEW] 체력바 테두리 색이다. 밝은 하늘 위에서도 틀이 보이게 흰색에 가깝게 한다. */
+  --health-bar-border-color: #ffffff;
+  /* [NEW] 체력이 빠진 부분이 보이도록 어두운 회색으로 한다. */
+  --health-bar-background-color: #333333;
+  /* [NEW] 남은 체력을 나타내는 빨간색이다. */
+  --health-bar-fill-color: #e03030;
+  /* [NEW] 체력 변화가 부드럽게 보이는 시간이다. 길면 실제 체력보다 늦어 보인다. */
+  --health-bar-transition-ms: 150ms;
+  /* [NEW] GAME OVER 배경은 화면을 가리되 뒤의 게임을 약간 비추는 어두운 빨강이다. */
+  --game-over-background-color: rgba(120, 0, 0, 0.7);
+  /* [NEW] 붉은 배경과 대비되도록 글자는 흰색이다. */
+  --game-over-text-color: #ffffff;
+  /* [NEW] GAME OVER 제목은 멀리서도 읽히도록 크게 한다. */
+  --game-over-title-font-size: 4rem;
+  /* [NEW] 재시작 안내는 제목보다 작게 한다. */
+  --game-over-hint-font-size: 1.25rem;
+  /* [NEW] 메시지(10)와 시작 안내보다 위에 그리는 층 번호다. */
+  --game-over-z-index: 20;
 }
 
 /* 브라우저마다 다른 기본 여백과 상자 계산 방식을 통일한다. */
@@ -212,6 +238,96 @@ body {
 /* [NEW] id 선택자가 class 를 이기므로 id 와 함께 써서 숨긴다. */
 #game-message.is-hidden {
   /* [NEW] 안내가 없을 때는 완전히 숨긴다. */
+  display: none;
+}
+
+/* [NEW] 남은 체력을 보여 주는 체력바 틀을 화면 왼쪽 위에 고정한다. */
+#health-bar {
+  /* [NEW] 페이지가 아니라 화면을 기준으로 고정한다. */
+  position: fixed;
+  /* [NEW] 화면 위에서 조금 띄운다. */
+  top: var(--health-bar-margin);
+  /* [NEW] 화면 왼쪽에서 조금 띄운다. */
+  left: var(--health-bar-margin);
+  /* [NEW] 틀의 가로 크기다. */
+  width: var(--health-bar-width);
+  /* [NEW] 틀의 세로 크기다. */
+  height: var(--health-bar-height);
+  /* [NEW] 흰 테두리로 틀의 윤곽을 낸다. */
+  border: var(--health-bar-border-width) solid var(--health-bar-border-color);
+  /* [NEW] 체력이 빠진 부분은 어두운 회색으로 보인다. */
+  background-color: var(--health-bar-background-color);
+  /* [NEW] 안쪽 막대가 테두리 밖으로 나오지 않게 한다. */
+  overflow: hidden;
+  /* [NEW] 조준점·인벤토리와 같은 층이다. 시작 안내는 뒤에 있어 위에 그려지고, 시작 전에는 숨겨진다. */
+  z-index: 0;
+  /* [NEW] 마우스 클릭을 가로채지 않게 한다. */
+  pointer-events: none;
+}
+
+/* [NEW] 체력바 안의 빨간 막대다. 너비(%)가 곧 남은 체력 비율이다. */
+#health-bar-fill {
+  /* [NEW] 기본은 가득 찬 상태다. 실제 너비는 JS 가 style.width 로 정한다. */
+  width: 100%;
+  /* [NEW] 틀 안쪽을 세로로 가득 채운다. */
+  height: 100%;
+  /* [NEW] 남은 체력은 빨간색으로 표시한다. */
+  background-color: var(--health-bar-fill-color);
+  /* [NEW] 체력이 줄 때 막대가 갑자기 끊기지 않고 부드럽게 줄어든다. */
+  transition: width var(--health-bar-transition-ms);
+}
+
+/* [NEW] id 선택자가 class 를 이기므로 id 와 함께 써서 숨긴다. */
+#health-bar.is-hidden {
+  /* [NEW] 시작 전에는 체력바를 완전히 숨긴다. */
+  display: none;
+}
+
+/* [NEW] 체력이 0이 되면 화면 전체를 붉게 덮고 안내를 가운데에 보인다. */
+#game-over {
+  /* [NEW] 화면 스크롤과 관계없이 뷰포트를 덮는다. */
+  position: fixed;
+  /* [NEW] 화면 네 가장자리에 빈틈 없이 붙인다. */
+  inset: var(--screen-edge);
+  /* [NEW] 문구를 화면 가운데에 정렬한다. */
+  display: flex;
+  /* [NEW] 제목과 안내를 세로로 쌓는다. */
+  flex-direction: column;
+  /* [NEW] 문구를 가로 가운데에 둔다. */
+  align-items: center;
+  /* [NEW] 문구 묶음을 세로 가운데에 둔다. */
+  justify-content: center;
+  /* [NEW] 어두운 붉은 반투명 배경이다. */
+  background-color: var(--game-over-background-color);
+  /* [NEW] 글자는 흰색이다. */
+  color: var(--game-over-text-color);
+  /* [NEW] 문구를 가운데 정렬한다. */
+  text-align: center;
+  /* [NEW] Enter 키로 재시작하므로 마우스 클릭을 가로채지 않는다. */
+  pointer-events: none;
+  /* [NEW] 메시지와 시작 안내보다 위에 그린다. */
+  z-index: var(--game-over-z-index);
+}
+
+/* [NEW] GAME OVER 제목 글자다. */
+#game-over-title {
+  /* [NEW] 문단 기본 바깥 여백을 없앤다. */
+  margin: var(--space-none);
+  /* [NEW] 크게 보이게 한다. */
+  font-size: var(--game-over-title-font-size);
+  /* [NEW] 굵게 해서 한눈에 들어오게 한다. */
+  font-weight: bold;
+}
+
+/* [NEW] 재시작 안내 글자다. */
+#game-over-hint {
+  /* [NEW] 제목보다 작게 한다. */
+  font-size: var(--game-over-hint-font-size);
+}
+
+/* [NEW] id 선택자가 class 를 이기므로 id 와 함께 써서 숨긴다. */
+#game-over.is-hidden {
+  /* [NEW] 게임 중에는 GAME OVER 화면을 완전히 숨긴다. */
   display: none;
 }
 

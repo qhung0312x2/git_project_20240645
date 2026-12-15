@@ -41,6 +41,8 @@ function showMessage(text, displayMs) {
  * @returns {void}
  */
 export function handleResetKeyDown(event) {
+  // [NEW] 게임 오버 중에는 세계 초기화를 막는다 (재시작은 Enter 로만)
+  if (state.isGameOver) return;
   // [NEW] 게임 중(포인터 락)이 아니거나 다른 키, 키 반복 입력이면 무시한다 (꾹 눌러 실수로 초기화되는 것을 막음)
   if (document.pointerLockElement !== gameCanvas) return;
   if (event.code !== CONFIG.RESET_KEY_CODE) return;

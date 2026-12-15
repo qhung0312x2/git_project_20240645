@@ -121,6 +121,8 @@ function placeBlock(target) {
  * @param {MouseEvent} event - event.button: 0 왼쪽, 1 가운데, 2 오른쪽
  */
 export function handleMouseDown(event) {
+  // [NEW] 게임 오버 중에는 블록을 부수거나 놓을 수 없다
+  if (state.isGameOver) return;
   if (document.pointerLockElement !== gameCanvas) return;
 
   const target = findTargetedBlock();

@@ -8,7 +8,7 @@
 // ===== 설정 (값은 여기서만 바꾼다) =====
 // 숫자를 코드 곳곳에 적지 않고 이름을 붙여 한곳에 모은다
 export const CONFIG = {
-  SKY_COLOR: 0x87ceeb,        // 하늘색 (밝은 파랑)
+  SKY_COLOR: 0x5b86b5,        // [NEW] 밤 분위기로 낮보다 조금 어둡게 한 하늘색 (이전 값 0x87ceeb). 여전히 푸른 계열이라 Part 1 기준을 해치지 않는다
   CHUNK_SIZE: 16,             // [NEW] 청크 한 변의 블록 수. 지형을 이 크기의 정사각형 조각으로 나눠 만들고 치운다
   RENDER_DISTANCE: 3,         // [NEW] 플레이어 청크 기준 몇 칸 떨어진 청크까지 그릴지(청크 수). 클수록 멀리 보이지만 느려짐
   UNLOAD_EXTRA_CHUNKS: 1,     // [NEW] 렌더 거리보다 이만큼 더 멀어져야 청크를 치운다. 경계에서 생성/삭제가 깜빡이는 것을 막는 여유
@@ -42,10 +42,22 @@ export const CONFIG = {
       side: { file: 'assets/textures/brick.png', fallbackColor: 0xa0442c },
       bottom: { file: 'assets/textures/brick.png', fallbackColor: 0xa0442c },
     },
+    // [NEW] Part 9: 높이별 자연 블록. 인벤토리에는 넣지 않는다
+    // NOTE: storage.js 가 이 객체의 키로 저장된 블록 종류를 검사하므로, 새 종류는 반드시 여기에 있어야 저장·불러오기가 된다
+    snow: {
+      top: { file: 'assets/textures/snow.png', fallbackColor: 0xf2f6fa },    // 산 정상의 눈
+      side: { file: 'assets/textures/snow.png', fallbackColor: 0xf2f6fa },
+      bottom: { file: 'assets/textures/snow.png', fallbackColor: 0xf2f6fa },
+    },
+    dirt: {
+      top: { file: 'assets/textures/dirt-side.png', fallbackColor: 0x8b5a2b },    // 잔디 아래 흙. 새 그림 없이 기존 흙 그림을 여섯 면에 쓴다
+      side: { file: 'assets/textures/dirt-side.png', fallbackColor: 0x8b5a2b },
+      bottom: { file: 'assets/textures/dirt-side.png', fallbackColor: 0x8b5a2b },
+    },
   },
   INVENTORY_BLOCK_TYPES: ['grass', 'wood', 'stone', 'brick'], // [NEW] 인벤토리 칸 순서. i 번째 칸은 숫자키 i+1 로 고른다
-  AMBIENT_LIGHT_INTENSITY: 0.6, // 모든 면을 고르게 비추는 빛의 세기
-  SUN_LIGHT_INTENSITY: 0.8,   // 한 방향에서 오는 햇빛의 세기. 면마다 밝기가 달라 입체감이 생긴다
+  AMBIENT_LIGHT_INTENSITY: 0.45, // [NEW] 모든 면을 고르게 비추는 빛의 세기 (밤 분위기로 0.6 에서 낮춤)
+  SUN_LIGHT_INTENSITY: 0.65,  // [NEW] 한 방향에서 오는 빛의 세기 (밤 분위기로 0.8 에서 낮춤). 면마다 밝기가 달라 입체감이 생긴다
   CAMERA_FOV_DEG: 75,         // 시야각(도). 클수록 넓게 보임
   CAMERA_NEAR: 0.1,           // 이보다 가까운 것은 그리지 않음
   CAMERA_FAR: 500,            // 이보다 먼 것은 그리지 않음 (지형 대각선보다 길게)
@@ -81,4 +93,27 @@ export const CONFIG = {
   PARTICLE_SPEED_MAX: 4,      // [NEW] 파편의 최대 수평 속도. 너무 빠르면 멀리 날아가 보기 어렵다
   PARTICLE_UP_SPEED: 3,       // [NEW] 파편이 위로 튀는 최대 속도(0 ~ 이 값 사이 무작위)
   MAX_PARTICLES: 200,         // [NEW] 동시에 존재하는 파편 상한. 연속으로 부술 때 객체가 쌓여 느려지는 것을 막는다
+
+  // ===== [NEW] Part 9: 높이별 지형 =====
+  SNOW_MIN_TOP_Y: 17,         // [NEW] 칸의 맨 위 블록 y 가 이 값 이상이면 눈. 최대 높이 24 에서 산꼭대기만 덮이도록 잡은 시작값 (실행해 보고 조정)
+  DIRT_LAYER_DEPTH: 3,        // [NEW] 맨 위 블록 바로 아래 흙이 몇 겹인지. 그 아래는 전부 돌
+
+  // ===== [NEW] Part 9: 좀비 =====
+  ZOMBIE_COUNT: 5,            // [NEW] 동시에 존재하는 좀비 수
+  ZOMBIE_SPEED: 1.5,          // [NEW] 좀비의 초당 이동 블록 수. 플레이어(5)보다 느려 도망칠 수 있다
+  ZOMBIE_HALF_WIDTH: 0.3,     // [NEW] 좀비 충돌 상자 가로 반폭. 플레이어와 같아 같은 틈을 지나다닌다
+  ZOMBIE_HEIGHT: 1.8,         // [NEW] 좀비 충돌 상자 높이(발~머리)
+  ZOMBIE_SPAWN_MIN_DISTANCE: 12, // [NEW] 플레이어에게서 최소 이만큼 떨어진 곳에 생긴다 (바로 코앞에 생기면 피할 수 없다)
+  ZOMBIE_SPAWN_MAX_DISTANCE: 30, // [NEW] 이 안쪽에 생긴다. 로드된 청크 반경(RENDER_DISTANCE x CHUNK_SIZE = 48)보다 작아야 땅이 있는 곳에 생긴다
+  ZOMBIE_DESPAWN_DISTANCE: 40,   // [NEW] 플레이어에게서 이보다 멀어진 좀비는 치우고 가까운 곳에 다시 만든다. 청크가 정리돼 땅이 없어지기 전에 처리하려는 값
+  ZOMBIE_SPAWN_SCAN_TOP_Y: 64,   // [NEW] 생성 위치의 땅 높이를 찾을 때 위에서부터 훑기 시작하는 y. 플레이어가 높이 쌓은 블록 위도 땅으로 본다
+  ZOMBIE_BODY_COLOR: 0x3f7d3a,   // [NEW] 몸통 색(짙은 초록)
+  ZOMBIE_HEAD_COLOR: 0x6fae5a,   // [NEW] 머리 색(밝은 초록). 몸과 구분되어 방향이 보인다
+
+  // ===== [NEW] Part 10: 체력과 게임 오버 =====
+  PLAYER_MAX_HEALTH: 100,     // [NEW] 시작 체력이자 최대 체력
+  ZOMBIE_DAMAGE: 10,          // [NEW] 좀비에게 닿을 때 한 번에 깎이는 체력
+  ZOMBIE_HIT_DISTANCE: 0.8,   // [NEW] 플레이어와 좀비 중심의 수평 거리가 이보다 가까우면 닿은 것(블록 단위). 두 반폭의 합(0.6)보다 약간 크게 잡아 맞닿으면 확실히 맞게 한다
+  INVINCIBLE_SECONDS: 1,      // [NEW] 피해를 입은 뒤 이 시간 동안은 다시 피해를 입지 않는다. 없으면 체력이 순식간에 0 이 된다
+  RESTART_KEY_CODE: 'Enter',  // [NEW] 게임 오버 뒤 다시 시작하는 키의 event.code. R 은 세계 초기화에 쓰이므로 피했다
 };

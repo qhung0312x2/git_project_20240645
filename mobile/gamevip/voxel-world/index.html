@@ -22,6 +22,10 @@
     <div id="game-message" class="is-hidden"></div>
     <!-- [NEW] 화면 아래의 인벤토리 막대다. 칸은 inventory.js 가 만들고, 게임 시작 전에는 숨김 상태로 둔다. -->
     <div id="inventory-bar" class="is-hidden"></div>
+    <!-- [NEW] 화면 왼쪽 위의 체력바 틀이다. 안쪽 빨간 막대의 너비를 health.js 가 체력 비율로 바꾸며, 게임 시작 전에는 숨김 상태(is-hidden)로 둔다. -->
+    <div id="health-bar" class="is-hidden"><div id="health-bar-fill"></div></div>
+    <!-- [NEW] 체력이 0이 되면 보이는 GAME OVER 화면이다. 평소에는 숨김 상태(is-hidden)로 두고 game-over.js 가 켜고 끈다. -->
+    <div id="game-over" class="is-hidden"><p id="game-over-title">GAME OVER</p><p id="game-over-hint">Press Enter to restart</p></div>
     <!-- 게임 시작 전 조작법을 안내하고 화면 클릭을 유도한다. -->
     <div id="start-screen">
       <!-- 짧은 시작 문구로 클릭할 수 있음을 알린다. -->

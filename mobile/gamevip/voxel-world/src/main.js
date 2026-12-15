@@ -6,7 +6,7 @@
  */
 
 import { CONFIG } from './config.js';
-import { state, gameCanvas, startScreen, crosshair, inventoryBar } from './game-state.js';
+import { state, gameCanvas, startScreen, crosshair, inventoryBar, healthBar } from './game-state.js';
 import { scene, camera, renderer, createLights, handleResize } from './scene-setup.js';
 // [NEW] 지형은 이제 청크 단위로 만든다. terrain.js 의 createTerrainBlocks / buildTerrainMesh import 삭제
 import { updateChunksAround } from './chunk-manager.js';
@@ -24,6 +24,10 @@ import { initInventory, handleInventoryKeyDown } from './inventory.js';
 import { loadModifiedBlocks, saveNow } from './storage.js';
 import { updateParticles } from './particles.js';
 import { handleResetKeyDown } from './world-reset.js';
+// [NEW] Part 9~10: 좀비, 체력·피해, 게임 오버 후 재시작 키
+import { initZombies, updateZombies } from './zombie.js';
+import { updateCombat, updateHealthBar } from './health.js';
+import { handleRestartKeyDown } from './game-over.js';
 
 // ===== 마우스로 시야 돌리기 =====
 /**
@@ -80,6 +84,8 @@ function handlePointerLockChange() {
   crosshair.classList.toggle('is-hidden', !isLocked);
   // [NEW] 인벤토리 막대도 조준점처럼 게임 중에만 보인다
   inventoryBar.classList.toggle('is-hidden', !isLocked);
+  // [NEW] 체력바도 게임 중에만 보인다
+  healthBar.classList.toggle('is-hidden', !isLocked);
   // 락이 풀리면 키 입력을 비워 Esc 이후에도 이동 키가 눌린 채 남지 않게 한다
   if (!isLocked) state.pressedKeys.clear();
 }
@@ -115,8 +121,13 @@ function runGameLoop() {
     Math.round(camera.position.z),
     CONFIG.MAX_CHUNKS_BUILT_PER_FRAME,
   );
-  // WASD와 수직 물리를 적용한 뒤 그리기 단계로 넘어간다
-  updatePlayer(dtSeconds);
+  // [NEW] 게임 오버 중에는 플레이어·좀비·피해 판정을 멈추고, 파편과 그리기만 계속한다
+  if (!state.isGameOver) {
+    // WASD와 수직 물리를 적용한 뒤 그리기 단계로 넘어간다
+    updatePlayer(dtSeconds);
+    updateZombies(dtSeconds);
+    updateCombat(dtSeconds);
+  }
   // [NEW] 파편을 움직이고 수명이 다한 것을 치운다
   updateParticles(dtSeconds);
   renderer.render(scene, camera);
@@ -134,6 +145,10 @@ function initGame() {
   updateChunksAround(0, 0, Infinity);
   createLights();
   placeCameraOnTerrain();
+  // [NEW] 플레이어 위치가 정해진 뒤에 좀비를 만들어야 그 주변에 생긴다
+  initZombies();
+  // [NEW] 체력바를 현재 체력(시작값)에 맞춘다
+  updateHealthBar();
   updateCameraRotation();
   // [NEW] 인벤토리 칸을 만들고 첫 칸(잔디)을 선택 표시한다
   initInventory();
@@ -148,6 +163,8 @@ function initGame() {
   document.addEventListener('keydown', handleInventoryKeyDown);
   // [NEW] R 키를 2초 안에 두 번 누르면 세계 초기화
   document.addEventListener('keydown', handleResetKeyDown);
+  // [NEW] 게임 오버 뒤 Enter 로 재시작 (포인터 락 없이도 동작)
+  document.addEventListener('keydown', handleRestartKeyDown);
   // [NEW] 탭을 닫거나 숨기기 직전에 대기 중인 저장을 바로 실행해 마지막 변경을 놓치지 않는다
   window.addEventListener('pagehide', saveNow);
   document.addEventListener('visibilitychange', () => {
